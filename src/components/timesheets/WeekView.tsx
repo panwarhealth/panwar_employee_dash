@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ts, type TsEntry, type TsStar } from '@/api/timesheets';
@@ -235,6 +235,9 @@ function WeekCell({
   const [text, setText] = useState(shown);
   const [needNote, setNeedNote] = useState(false);
   const [note, setNote] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   useEffect(() => setText(shown), [shown]);
 
   const single = entries.length === 1 ? entries[0]! : null;
@@ -272,6 +275,29 @@ function WeekCell({
     },
   });
 
+  const popOpen = needNote || save.error !== null;
+  useLayoutEffect(() => {
+    if (!popOpen) return setPos(null);
+    const place = () => {
+      const input = inputRef.current?.getBoundingClientRect();
+      const pop = popRef.current?.getBoundingClientRect();
+      if (!input || !pop) return;
+      const below = input.bottom + 6;
+      const top =
+        below + pop.height > window.innerHeight - 8 && input.top - pop.height - 6 > 8
+          ? input.top - pop.height - 6
+          : below;
+      setPos({ left: Math.max(8, input.right - pop.width), top });
+    };
+    place();
+    window.addEventListener('scroll', place, true);
+    window.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('resize', place);
+    };
+  }, [popOpen]);
+
   const commit = () => {
     const hours = parseHours(text);
     if (hours === null) return setText(shown);
@@ -289,6 +315,7 @@ function WeekCell({
   return (
     <>
       <input
+        ref={inputRef}
         className={['wi', running ? 'run' : '', needNote ? 'need' : ''].join(' ')}
         value={text}
         readOnly={locked}
@@ -299,7 +326,11 @@ function WeekCell({
         onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
       />
       {needNote && (
-        <div className="npop">
+        <div
+          ref={popRef}
+          className="npop"
+          style={pos ?? { opacity: 0, left: 0, top: 0 }}
+        >
           <b>What did you do on {dayName}?</b>
           <textarea
             autoFocus
@@ -324,7 +355,11 @@ function WeekCell({
         </div>
       )}
       {!needNote && save.error && (
-        <div className="npop">
+        <div
+          ref={popRef}
+          className="npop"
+          style={pos ?? { opacity: 0, left: 0, top: 0 }}
+        >
           <small className="err">{errorText(save.error)}</small>
         </div>
       )}
