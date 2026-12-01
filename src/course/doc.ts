@@ -1091,7 +1091,11 @@ export function fixNbsp(doc: CourseDoc): CourseDoc {
 }
 
 const escapeHtml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\r?\n/g, '<br>');
 
 function promptToHtml(b: Block): Block {
   if (b.type === 'check') return { ...b, question: escapeHtml(b.question) };
