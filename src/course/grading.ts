@@ -8,6 +8,7 @@ import {
 } from './doc';
 import type { ResultsData } from './context';
 import type { Answer } from './scorm';
+import { stripTags } from './text';
 import { shuffled } from './util';
 
 export const BLANK = /\[([^\]]+)\]/g;
@@ -17,9 +18,9 @@ export function blankAnswers(text: string): string[][] {
 }
 
 export function questionPrompt(b: GradedBlock): string {
-  if (b.type === 'check') return b.question;
+  if (b.type === 'check') return stripTags(b.question);
   if (b.type === 'blank') return b.text.replace(BLANK, '___');
-  return b.prompt;
+  return stripTags(b.prompt);
 }
 
 export function resultsSettings(doc: CourseDoc): ResultsBlock | undefined {

@@ -106,7 +106,7 @@ function labelText(b: Block): string {
     case 'reveal':
       return stripTags(b.cover.html).trim() || stripTags(b.under.html).trim();
     case 'check':
-      return b.question;
+      return stripTags(b.question);
     case 'pathway':
     case 'drag':
     case 'match':
@@ -114,7 +114,7 @@ function labelText(b: Block): string {
     case 'slider':
     case 'written':
     case 'likert':
-      return b.prompt;
+      return stripTags(b.prompt);
     case 'divider':
     case 'shape':
     case 'popup':

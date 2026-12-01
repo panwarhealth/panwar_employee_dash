@@ -11,6 +11,7 @@ import {
   List,
   ListOrdered,
   Strikethrough,
+  Superscript,
   Underline,
 } from 'lucide-react';
 import { SIZES } from '@/course/typography';
@@ -95,6 +96,13 @@ export function RichText({
     commit();
   };
 
+  const superscript = () => {
+    restore();
+    document.execCommand('styleWithCSS', false, 'false');
+    document.execCommand('superscript');
+    commit();
+  };
+
   const setSize = (px: number) => {
     restore();
     document.execCommand('styleWithCSS', false, 'true');
@@ -120,6 +128,11 @@ export function RichText({
       icon: <Strikethrough className="h-3.5 w-3.5" />,
       title: 'Strikethrough',
       act: () => run('strikeThrough'),
+    },
+    {
+      icon: <Superscript className="h-3.5 w-3.5" />,
+      title: 'Superscript',
+      act: superscript,
     },
   ];
   const alignTools: { icon: ReactNode; title: string; act: () => void }[] = [

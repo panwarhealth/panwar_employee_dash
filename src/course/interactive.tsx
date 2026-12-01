@@ -168,9 +168,11 @@ export function PathwayView({ block, ctx }: { block: PathwayBlock; ctx: BlockCon
       className={`cp-check${block.look?.card === false ? ' cp-bare' : ''}${block.look?.answers === 'buttons' ? ' cp-pills' : ''}`}
       style={lookVars(block.look)}
     >
-      <p className="cp-q" style={partCss(ctx, block.look?.questionStyle)}>
-        {block.prompt}
-      </p>
+      <p
+        className="cp-q"
+        style={partCss(ctx, block.look?.questionStyle)}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(block.prompt) }}
+      />
       <div className="cp-opts">
         {block.choices.map((c) => (
           <button

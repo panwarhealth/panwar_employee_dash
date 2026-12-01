@@ -24,6 +24,8 @@ import type {
 } from './doc';
 import type { BlockContext } from './context';
 import { BLANK, blankAnswers } from './grading';
+import { sanitizeHtml } from './sanitize';
+import { stripTags } from './text';
 import { BUTTON_MARGIN, px } from './typography';
 import { boxClass, itemCss, JUSTIFY, lookVars, partCss } from './looks';
 import { shuffled } from './util';
@@ -144,9 +146,11 @@ function QuestionFrame({
       className={`cp-check${look.card === false ? ' cp-bare' : ''}${look.answers === 'buttons' ? ' cp-pills' : ''}`}
       style={lookVars(look)}
     >
-      <p className="cp-q" style={partCss(ctx, look.questionStyle)}>
-        {prompt}
-      </p>
+      <p
+        className="cp-q"
+        style={partCss(ctx, look.questionStyle)}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(prompt) }}
+      />
       {hint && (
         <p className="cp-hint" style={partCss(ctx, look.hintStyle)}>
           {hint}
@@ -975,7 +979,7 @@ export function SliderView({ block, ctx }: { block: SliderBlock; ctx: BlockConte
             step={block.step}
             value={value}
             disabled={locked}
-            aria-label={block.prompt}
+            aria-label={stripTags(block.prompt)}
             onChange={(e) => {
               setValue(Number(e.target.value));
               setMoved(true);
@@ -1016,9 +1020,8 @@ export function WrittenView({ block, ctx }: { block: WrittenBlock; ctx: BlockCon
         className="cp-q"
         htmlFor={`w-${block.id}`}
         style={partCss(ctx, block.look?.questionStyle)}
-      >
-        {block.prompt}
-      </label>
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(block.prompt) }}
+      />
       {block.length === 'essay' ? (
         <textarea
           id={`w-${block.id}`}
@@ -1094,9 +1097,11 @@ export function LikertView({ block, ctx }: { block: LikertBlock; ctx: BlockConte
       className={`cp-check${block.look?.card === false ? ' cp-bare' : ''}`}
       style={lookVars(block.look)}
     >
-      <p className="cp-q" style={partCss(ctx, block.look?.questionStyle)}>
-        {block.prompt}
-      </p>
+      <p
+        className="cp-q"
+        style={partCss(ctx, block.look?.questionStyle)}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(block.prompt) }}
+      />
       <div className="cp-likert">
         {block.rows.map((r) => (
           <fieldset key={r.id} className="cp-likert-row">

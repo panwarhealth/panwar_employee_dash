@@ -472,9 +472,10 @@ export function PathwayForm({
 }) {
   return (
     <>
-      <TextArea
+      <RichText
         label="Question"
-        value={block.prompt}
+        boxStyled
+        html={block.prompt}
         onChange={(v) => set((b) => (b.prompt = v))}
       />
       <ListEditor
@@ -529,9 +530,10 @@ export function DragForm({
         ]}
         onChange={(v) => set((b) => (b.style = v))}
       />
-      <TextArea
+      <RichText
         label="Question"
-        value={block.prompt}
+        boxStyled
+        html={block.prompt}
         onChange={(v) => set((b) => (b.prompt = v))}
       />
       {block.style === 'targets' && (
@@ -619,9 +621,10 @@ export function MatchForm({ block, set }: { block: MatchBlock; set: Edit<MatchBl
   const columns = block.columns ?? [];
   return (
     <>
-      <TextArea
+      <RichText
         label="Question"
-        value={block.prompt}
+        boxStyled
+        html={block.prompt}
         onChange={(v) => set((b) => (b.prompt = v))}
       />
       <Select
@@ -768,9 +771,10 @@ export function MatchForm({ block, set }: { block: MatchBlock; set: Edit<MatchBl
 export function BlankForm({ block, set }: { block: BlankBlock; set: Edit<BlankBlock> }) {
   return (
     <>
-      <TextArea
+      <RichText
         label="Question"
-        value={block.prompt}
+        boxStyled
+        html={block.prompt}
         onChange={(v) => set((b) => (b.prompt = v))}
       />
       <TextArea
@@ -790,9 +794,10 @@ export function BlankForm({ block, set }: { block: BlankBlock; set: Edit<BlankBl
 export function SliderForm({ block, set }: { block: SliderBlock; set: Edit<SliderBlock> }) {
   return (
     <>
-      <TextArea
+      <RichText
         label="Question"
-        value={block.prompt}
+        boxStyled
+        html={block.prompt}
         onChange={(v) => set((b) => (b.prompt = v))}
       />
       <div className="grid grid-cols-3 gap-2">
@@ -834,9 +839,10 @@ export function WrittenForm({
   const textVars = doc.variables.filter((v) => v.type === 'text');
   return (
     <>
-      <TextArea
+      <RichText
         label="Question"
-        value={block.prompt}
+        boxStyled
+        html={block.prompt}
         onChange={(v) => set((b) => (b.prompt = v))}
       />
       <Select
@@ -894,9 +900,10 @@ export function WrittenForm({
 export function LikertForm({ block, set }: { block: LikertBlock; set: Edit<LikertBlock> }) {
   return (
     <>
-      <TextArea
+      <RichText
         label="Question"
-        value={block.prompt}
+        boxStyled
+        html={block.prompt}
         onChange={(v) => set((b) => (b.prompt = v))}
       />
       <ListEditor

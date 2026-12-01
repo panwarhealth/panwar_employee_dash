@@ -548,9 +548,10 @@ function CheckForm({
   const kind = block.multiple ? 'multiple' : 'single';
   return (
     <>
-      <TextArea
+      <RichText
         label="Question"
-        value={block.question}
+        boxStyled
+        html={block.question}
         onChange={(v) => onChange((b) => (b.question = v))}
       />
       <Select

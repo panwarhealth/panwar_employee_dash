@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export type Screens = 'both' | 'desktop' | 'phone';
 export type Layout = 'desktop' | 'phone';
@@ -1090,12 +1090,26 @@ export function fixNbsp(doc: CourseDoc): CourseDoc {
   return JSON.parse(json.replace(TYPED_NBSP, '\u00a0')) as CourseDoc;
 }
 
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function promptToHtml(b: Block): Block {
+  if (b.type === 'check') return { ...b, question: escapeHtml(b.question) };
+  if ('prompt' in b) return { ...b, prompt: escapeHtml(b.prompt) };
+  return b;
+}
+
 export function normalizeDoc(doc: CourseDoc): CourseDoc {
+  const pages = doc.pages.map(upgradePage);
   return fixNbsp({
     ...doc,
+    schemaVersion: SCHEMA_VERSION,
     variables: doc.variables ?? [],
     fonts: doc.fonts ?? [],
-    pages: doc.pages.map(upgradePage),
+    pages:
+      (doc.schemaVersion ?? 1) < 2
+        ? pages.map((p) => ({ ...p, blocks: p.blocks.map(promptToHtml) }))
+        : pages,
   });
 }
 

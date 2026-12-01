@@ -119,7 +119,7 @@ function blockDetail(doc: CourseDoc, page: Page, b: Block): Detail | null {
       return {
         title: 'Choice of path',
         lines: [
-          b.prompt,
+          stripTags(b.prompt),
           ...b.choices.map((c) => `${c.label}: goes to "${pageTitle(doc, c.pageId)}"`),
         ],
       };
