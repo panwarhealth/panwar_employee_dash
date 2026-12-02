@@ -7,7 +7,7 @@ export interface Grid {
 type Rect = [number, number, number, number];
 type Pair = [string, string];
 type Triple = [string, string, string];
-type Item = 'mug' | 'phone' | 'cane' | 'bucket';
+type Item = 'mug' | 'phone' | 'cane' | 'bucket' | 'cake';
 type ShortStyle = 'mop' | 'neat' | 'quiff' | 'curlyTop' | 'crop';
 
 export interface Hold {
@@ -782,6 +782,15 @@ function drawItem(kind: Item): Grid {
     rect(g, 6, 2, 1, 1, '#6f788c');
     return outline(g, OUTLINE);
   }
+  if (kind === 'cake') {
+    const g = makeGrid(9, 8);
+    rect(g, 1, 6, 7, 1, '#f4f4f6');
+    rect(g, 2, 3, 5, 3, '#f3d9b1');
+    rect(g, 2, 4, 5, 1, '#e58aa8');
+    rect(g, 2, 2, 5, 1, '#fff7f0');
+    rect(g, 4, 1, 1, 1, '#d83a3a');
+    return outline(g, OUTLINE);
+  }
   if (kind === 'phone') {
     const g = makeGrid(5, 7);
     rect(g, 1, 1, 3, 5, '#22222b');
@@ -1097,6 +1106,17 @@ export function drawSide(
 
   if (p.outfit.stripes) up(15, ty + 2, 3, 1, p.outfit.stripes);
 
+  return outline(g, OUTLINE);
+}
+
+const DUCKLING_ROWS = ['..yy....', '.yeyy...', 'ooyyy..y', '..yyyyyy', '..yyyyyy', '...dyyd.'];
+
+const DUCKLING_COLOURS = { y: '#f7d84a', d: '#e0b53a', e: '#2a2233', o: '#f08a2e' };
+
+export function drawDuckling(frame: number): Grid {
+  const g = makeGrid(10, 9);
+  const feet = frame % 2 === 0 ? '...o.o..' : '..o...o.';
+  stamp(g, [...DUCKLING_ROWS, feet], 1, 1, DUCKLING_COLOURS);
   return outline(g, OUTLINE);
 }
 

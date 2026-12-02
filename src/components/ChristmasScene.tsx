@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import {
+  drawDuckling,
   drawFront,
   drawPresent,
   drawSide,
@@ -30,6 +31,16 @@ const MOUND_RISE = 8;
 const WATCH_OFFSET = 53;
 const WATCH_SPREAD = 20;
 const BUCKET_OFFSET = 30;
+const COUPLE_GAP = 22;
+const HUG_SHIFT = 10;
+const HUG_AT_MS = 5200;
+const SHOULDER_UP = 20;
+const DUCKLINGS = 4;
+const DUCKLING_LEAD = 26;
+const DUCKLING_STEP = 10;
+const MARIA = PEOPLE.findIndex((person) => person.name === 'Maria');
+const GABRIEL = PEOPLE.findIndex((person) => person.name === 'Gabriel');
+const CLAIRE = PEOPLE.findIndex((person) => person.name === 'Claire');
 const POUR_START_MS = 500;
 const POUR_END_MS = 2300;
 const MAGIC_AT_MS = 1400;
@@ -46,29 +57,72 @@ const FLAKE_COUNT = 45;
 const FLAKE_COLOUR = '#b9c9de';
 const FLAKE_FADE = 12;
 
-type Kind = 'present' | 'mug' | 'phone' | 'cane' | 'hat' | 'bucket';
+type Kind = 'present' | 'mug' | 'phone' | 'cane' | 'hat' | 'bucket' | 'cake' | 'couple';
 
 const ACTIVITIES: Kind[] = ['mug', 'phone', 'cane', 'hat', 'bucket'];
 
-type Pose =
-  | { view: 'front'; wave: number | null; lift: number }
-  | { view: 'side'; hold: Hold | null };
+interface Pose {
+  view: 'front' | 'side';
+  wave: number | null;
+  hold: Hold | null;
+  lift: number;
+  flip: boolean;
+  shift: number;
+}
 
 type Segment = [number, (elapsed: number) => Pose];
 
-const frontIdle = (): Pose => ({ view: 'front', wave: null, lift: 0 });
-const waving = (elapsed: number): Pose => ({
-  view: 'front',
-  wave: Math.floor(elapsed / 250) % 2,
-  lift: 0,
-});
+const POSE: Pose = { view: 'front', wave: null, hold: null, lift: 0, flip: false, shift: 0 };
+const frontIdle = (): Pose => POSE;
+const waving = (elapsed: number): Pose => ({ ...POSE, wave: Math.floor(elapsed / 250) % 2 });
 const WAVE: Segment = [1800, waving];
 
 function holding(item: Hold['item'], raised: boolean, flash = false): Segment[1] {
   return (elapsed) => ({
+    ...POSE,
     view: 'side',
     hold: { item, raised, flash, steam: Math.floor(elapsed / 300) % 2 === 1 },
   });
+}
+
+function heldItem(kind: Kind, entering: boolean): Hold['item'] | null {
+  if (kind === 'present' || kind === 'hat') return null;
+  if (kind === 'couple') return entering ? 'cake' : null;
+  return kind;
+}
+
+const FACING_HER: Pose = { ...POSE, view: 'side', flip: true };
+
+const GABRIEL_SCRIPT: Segment[] = [
+  [600, () => FACING_HER],
+  [1800, (elapsed) => ({ ...FACING_HER, lift: Math.floor(elapsed / 180) % 2 })],
+  [400, () => FACING_HER],
+  [
+    2400,
+    (elapsed) => {
+      const beat = Math.floor(elapsed / 150);
+      return {
+        ...POSE,
+        wave: beat % 2,
+        lift: beat % 2 === 0 ? 3 : 0,
+        flip: Math.floor(beat / 2) % 2 === 1,
+      };
+    },
+  ],
+  [300, () => ({ ...POSE, flip: true, shift: HUG_SHIFT })],
+  [
+    2000,
+    (elapsed) => ({ ...POSE, flip: true, shift: HUG_SHIFT, wave: Math.floor(elapsed / 250) % 2 }),
+  ],
+];
+
+function poseAt(script: Segment[], elapsed: number): Pose {
+  let left = elapsed;
+  for (const [duration, at] of script) {
+    if (left < duration) return at(left);
+    left -= duration;
+  }
+  return POSE;
 }
 
 const SCRIPTS: Record<Kind, Segment[]> = {
@@ -113,11 +167,27 @@ const SCRIPTS: Record<Kind, Segment[]> = {
     [
       2400,
       (elapsed) => ({
-        view: 'front',
+        ...POSE,
         wave: Math.floor(elapsed / 250) % 2,
         lift: Math.floor(elapsed / 200) % 2 === 0 ? 2 : 0,
       }),
     ],
+  ],
+  cake: [
+    [800, holding('cake', false)],
+    [900, holding('cake', true)],
+    [700, holding('cake', false)],
+    [900, holding('cake', true)],
+    [500, holding('cake', false)],
+    [300, frontIdle],
+    WAVE,
+  ],
+  couple: [
+    [600, holding('cake', false)],
+    [1800, holding('cake', true)],
+    [400, () => ({ ...POSE, view: 'side' })],
+    [2700, frontIdle],
+    [2000, waving],
   ],
 };
 
@@ -199,6 +269,14 @@ interface Visit {
   targetX: number;
 }
 
+interface Actor {
+  person: number;
+  image: HTMLCanvasElement;
+  x: number;
+  lift: number;
+  flip: boolean;
+}
+
 function randomBetween(min: number, max: number): number {
   return min + Math.random() * (max - min);
 }
@@ -206,13 +284,16 @@ function randomBetween(min: number, max: number): number {
 export function ChristmasScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
+  const partnerLabelRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
     const label = labelRef.current;
+    const partnerLabel = partnerLabelRef.current;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !parent || !ctx || !label) return;
+    if (!canvas || !parent || !ctx || !label || !partnerLabel) return;
+    const labels = [label, partnerLabel];
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const cache = new Map<string, HTMLCanvasElement>();
@@ -279,40 +360,52 @@ export function ChristmasScene() {
     let nextAt = performance.now() + FIRST_VISIT_MS;
     let previous = -1;
 
-    const personSprite = (current: Visit, now: number) => {
-      const person = PEOPLE[current.person];
-      const hat = current.kind === 'hat';
-      const item = current.kind === 'present' || current.kind === 'hat' ? null : current.kind;
+    const walking = (index: number, step: number, current: Visit | null): HTMLCanvasElement => {
+      const entering = current?.phase === 'in';
+      const carrying = current?.kind === 'present' && entering ? presentColours(placed) : null;
+      const item = current ? heldItem(current.kind, entering) : null;
+      const hold: Hold | null = item ? { item, raised: false, steam: step % 2 === 1 } : null;
+      const hat = current?.kind === 'hat';
+      const key = `${index}|s|${step}|${carrying ? placed : '-'}|${item}|${hat}`;
+      return sprite(key, () => drawSide(PEOPLE[index], step, carrying, hold, hat));
+    };
+
+    const posed = (index: number, pose: Pose, hat: boolean, x: number): Actor => {
+      const person = PEOPLE[index];
+      const { hold, wave } = pose;
+      const image =
+        pose.view === 'front'
+          ? sprite(`${index}|f|${wave}|${hat}`, () => drawFront(person, wave, hat))
+          : sprite(
+              `${index}|h|${hold?.item}|${hold?.raised}|${hold?.steam}|${hold?.flash}`,
+              () => drawSide(person, 1, null, hold, hat),
+            );
+      return { person: index, image, x: x + pose.shift, lift: pose.lift, flip: pose.flip };
+    };
+
+    const cast = (current: Visit, now: number): Actor[] => {
+      const couple = current.kind === 'couple';
       if (current.phase !== 'act') {
         const step = Math.floor(now / STEP_MS) % 4;
-        const carrying =
-          current.kind === 'present' && current.phase === 'in' ? presentColours(placed) : null;
-        const hold: Hold | null = item ? { item, raised: false, steam: step % 2 === 1 } : null;
-        const key = `${current.person}|s|${step}|${carrying ? placed : '-'}|${item}|${hat}`;
-        return {
-          image: sprite(key, () => drawSide(person, step, carrying, hold, hat)),
-          lift: 0,
-        };
-      }
-      let elapsed = now - current.phaseStart;
-      let pose: Pose = frontIdle();
-      for (const [duration, at] of SCRIPTS[current.kind]) {
-        if (elapsed < duration) {
-          pose = at(elapsed);
-          break;
+        const lead = { person: current.person, x: current.x, lift: 0, flip: false };
+        const actors: Actor[] = [{ ...lead, image: walking(current.person, step, current) }];
+        if (couple) {
+          actors.unshift({
+            ...lead,
+            person: GABRIEL,
+            image: walking(GABRIEL, step, null),
+            x: current.x - COUPLE_GAP,
+          });
         }
-        elapsed -= duration;
+        return actors;
       }
-      if (pose.view === 'front') {
-        const wave = pose.wave;
-        return {
-          image: sprite(`${current.person}|f|${wave}|${hat}`, () => drawFront(person, wave, hat)),
-          lift: pose.lift,
-        };
+      const elapsed = now - current.phaseStart;
+      const hat = current.kind === 'hat';
+      const actors = [posed(current.person, poseAt(SCRIPTS[current.kind], elapsed), hat, current.x)];
+      if (couple) {
+        actors.unshift(posed(GABRIEL, poseAt(GABRIEL_SCRIPT, elapsed), false, current.x - COUPLE_GAP));
       }
-      const hold = pose.hold;
-      const key = `${current.person}|h|${hold?.item}|${hold?.raised}|${hold?.steam}|${hold?.flash}`;
-      return { image: sprite(key, () => drawSide(person, 1, null, hold, hat)), lift: 0 };
+      return actors;
     };
 
     const draw = (now: number) => {
@@ -360,17 +453,47 @@ export function ChristmasScene() {
         const image = sprite(`present|${index}`, () => drawPresent(presentColours(index), slot.shape));
         ctx.drawImage(image, treeCx + slot.x, HEIGHT - image.height - slot.lift);
       }
-      if (visit) {
-        const { image, lift } = personSprite(visit, now);
-        const x = Math.round(visit.x);
-        ctx.drawImage(image, x, HEIGHT - image.height - lift);
-        const name = PEOPLE[visit.person].name;
-        if (label.textContent !== name) label.textContent = name;
-        label.style.visibility = 'visible';
-        label.style.left = `${(x + SPRITE_WIDTH / 2) * SCALE}px`;
-        label.style.bottom = `${image.height * SCALE}px`;
-      } else {
-        label.style.visibility = 'hidden';
+      const actors = visit ? cast(visit, now) : [];
+      actors.forEach((actor, index) => {
+        const x = Math.round(actor.x);
+        const y = HEIGHT - actor.image.height - actor.lift;
+        if (actor.flip) {
+          ctx.save();
+          ctx.translate(x + actor.image.width, y);
+          ctx.scale(-1, 1);
+          ctx.drawImage(actor.image, 0, 0);
+          ctx.restore();
+        } else {
+          ctx.drawImage(actor.image, x, y);
+        }
+        const raised = actors.length - 1 - index;
+        const name = PEOPLE[actor.person].name;
+        const tag = labels[raised];
+        if (tag.textContent !== name) tag.textContent = name;
+        tag.style.visibility = 'visible';
+        tag.style.left = `${(x + SPRITE_WIDTH / 2) * SCALE}px`;
+        tag.style.bottom = `${actor.image.height * SCALE + raised * 12}px`;
+      });
+      for (let index = actors.length; index < labels.length; index += 1) {
+        labels[index].style.visibility = 'hidden';
+      }
+      if (visit && visit.kind === 'couple' && visit.phase === 'act') {
+        if (now - visit.phaseStart >= HUG_AT_MS) {
+          const x = Math.round(visit.x);
+          ctx.fillStyle = PEOPLE[MARIA].skin[1];
+          ctx.fillRect(x - COUPLE_GAP + HUG_SHIFT + 10, HEIGHT - SHOULDER_UP, 2, 2);
+          ctx.fillStyle = PEOPLE[GABRIEL].skin[1];
+          ctx.fillRect(x + 18, HEIGHT - SHOULDER_UP, 2, 2);
+        }
+      }
+      if (visit && visit.person === CLAIRE) {
+        const moving = visit.phase !== 'act';
+        for (let index = 0; index < DUCKLINGS; index += 1) {
+          const step = moving ? (Math.floor(now / 140) + index) % 2 : 0;
+          const image = sprite(`duckling|${step}`, () => drawDuckling(step));
+          const x = Math.round(visit.x) + DUCKLING_LEAD + index * DUCKLING_STEP;
+          ctx.drawImage(image, x, HEIGHT - image.height - (moving ? step : 0));
+        }
       }
       sparkles.forEach((sparkle, index) => {
         const bright = Math.sin(now / 70 + sparkle.seed) > -0.2;
@@ -427,19 +550,32 @@ export function ChristmasScene() {
         if (now < nextAt) return;
         let person = Math.floor(Math.random() * PEOPLE.length);
         if (person === previous) person = (person + 1) % PEOPLE.length;
-        previous = person;
         const full = placed >= SLOTS.length;
-        const activity = magicDone
-          ? ACTIVITIES[Math.floor(Math.random() * ACTIVITIES.length)]
-          : 'bucket';
-        const kind = full ? activity : 'present';
-        if (full) magicDone = true;
-        const targetX = !full
-          ? treeCx + pile[placed].x - 1
-          : kind === 'bucket'
-            ? treeCx + BUCKET_OFFSET
-            : Math.min(treeCx + WATCH_OFFSET + Math.random() * WATCH_SPREAD, width - SPRITE_WIDTH);
-        visit = { person, kind, phase: 'in', phaseStart: now, x: width, targetX };
+        let kind: Kind = 'present';
+        if (full) {
+          const pair = person === MARIA || person === GABRIEL;
+          if (!magicDone) kind = 'bucket';
+          else if (pair && Math.random() < 0.5) kind = 'couple';
+          else if (person === MARIA) kind = 'cake';
+          else kind = ACTIVITIES[Math.floor(Math.random() * ACTIVITIES.length)];
+          magicDone = true;
+        }
+        if (kind === 'couple') person = MARIA;
+        previous = person;
+        const watchX = Math.min(
+          treeCx + WATCH_OFFSET + Math.random() * WATCH_SPREAD,
+          width - SPRITE_WIDTH,
+        );
+        const targetX =
+          kind === 'present'
+            ? treeCx + pile[placed].x - 1
+            : kind === 'bucket'
+              ? treeCx + BUCKET_OFFSET
+              : kind === 'couple'
+                ? treeCx + WATCH_OFFSET + COUPLE_GAP
+                : watchX;
+        const x = width + (kind === 'couple' ? COUPLE_GAP : 0);
+        visit = { person, kind, phase: 'in', phaseStart: now, x, targetX };
         return;
       }
       if (visit.phase === 'in') {
@@ -475,7 +611,8 @@ export function ChristmasScene() {
         return;
       }
       visit.x -= WALK_SPEED * dt;
-      if (visit.x < -SPRITE_WIDTH) {
+      const tail = visit.person === CLAIRE ? DUCKLING_LEAD + DUCKLINGS * DUCKLING_STEP : 0;
+      if (visit.x < -SPRITE_WIDTH - tail) {
         visit = null;
         nextAt = now + randomBetween(GAP_MIN_MS, GAP_MAX_MS);
       }
@@ -514,6 +651,11 @@ export function ChristmasScene() {
       <canvas ref={canvasRef} className="block" style={{ imageRendering: 'pixelated' }} />
       <span
         ref={labelRef}
+        className="absolute -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-ph-charcoal/70"
+        style={{ visibility: 'hidden' }}
+      />
+      <span
+        ref={partnerLabelRef}
         className="absolute -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-ph-charcoal/70"
         style={{ visibility: 'hidden' }}
       />
