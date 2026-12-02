@@ -383,7 +383,7 @@ const BLACK_TOP: Pair = ['#1c1a24', '#2f2c3b'];
 
 export const PEOPLE: Person[] = [
   {
-    name: 'Catherine',
+    name: 'Cat',
     hair: ['#a8834f', '#d2ab72', '#ecd3a0'],
     skin: ['#d3a383', '#f0c8a8'],
     fall: 2,
