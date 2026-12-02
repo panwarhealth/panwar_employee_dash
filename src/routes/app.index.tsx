@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { appsForRoles } from '@/components/AppIcons';
+import { ChristmasScene } from '@/components/ChristmasScene';
 
 const GROUP_ORDER = ['Team', 'Create', 'Track'];
 
@@ -37,6 +38,14 @@ function HomePage() {
           </div>
         </section>
       ))}
+      <section>
+        <h2 className="mb-2 border-b border-ph-charcoal/10 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ph-charcoal/50">
+          Christmas
+        </h2>
+        <div className="max-w-[650px] pt-2">
+          <ChristmasScene />
+        </div>
+      </section>
     </div>
   );
 }
