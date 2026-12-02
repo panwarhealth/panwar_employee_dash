@@ -57,9 +57,10 @@ const FLAKE_COUNT = 45;
 const FLAKE_COLOUR = '#b9c9de';
 const FLAKE_FADE = 12;
 
-type Kind = 'present' | 'mug' | 'phone' | 'cane' | 'hat' | 'bucket' | 'cake' | 'couple';
+type Kind = 'present' | 'mug' | 'phone' | 'cane' | 'hat' | 'bucket' | 'couple';
 
 const ACTIVITIES: Kind[] = ['mug', 'phone', 'cane', 'hat', 'bucket'];
+const MARIA_ACTIVITIES: Kind[] = ['mug', 'phone', 'bucket'];
 
 interface Pose {
   view: 'front' | 'side';
@@ -172,15 +173,6 @@ const SCRIPTS: Record<Kind, Segment[]> = {
         lift: Math.floor(elapsed / 200) % 2 === 0 ? 2 : 0,
       }),
     ],
-  ],
-  cake: [
-    [800, holding('cake', false)],
-    [900, holding('cake', true)],
-    [700, holding('cake', false)],
-    [900, holding('cake', true)],
-    [500, holding('cake', false)],
-    [300, frontIdle],
-    WAVE,
   ],
   couple: [
     [600, holding('cake', false)],
@@ -556,8 +548,10 @@ export function ChristmasScene() {
           const pair = person === MARIA || person === GABRIEL;
           if (!magicDone) kind = 'bucket';
           else if (pair && Math.random() < 0.5) kind = 'couple';
-          else if (person === MARIA) kind = 'cake';
-          else kind = ACTIVITIES[Math.floor(Math.random() * ACTIVITIES.length)];
+          else {
+            const options = person === MARIA ? MARIA_ACTIVITIES : ACTIVITIES;
+            kind = options[Math.floor(Math.random() * options.length)];
+          }
           magicDone = true;
         }
         if (kind === 'couple') person = MARIA;
