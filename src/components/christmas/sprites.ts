@@ -36,6 +36,7 @@ export interface Person {
     outer?: Pair;
     dress?: boolean;
     stripes?: string;
+    pinstripes?: string;
     pants?: Pair;
   };
   side: { short?: ShortStyle; long?: boolean; volume?: boolean; fringe?: boolean };
@@ -421,7 +422,13 @@ export const PEOPLE: Person[] = [
     skin: ['#cf9f86', '#eec3ab'],
     fall: 0,
     texture: 'curly',
-    outfit: { top: ['#6f9fcf', '#93bce3'], sleeves: 'short', neck: 'v', dress: true },
+    outfit: {
+      top: ['#6f9fcf', '#93bce3'],
+      sleeves: 'short',
+      neck: 'v',
+      dress: true,
+      pinstripes: '#dcebf8',
+    },
     side: { short: 'crop' },
     earrings: true,
     front: [
@@ -902,6 +909,13 @@ export function drawFront(p: Person, wave: number | null, hat: boolean): Grid {
     rect(g, 8, ty + 2, 2, 1, stripes);
     if (wave === null) rect(g, 20, ty + 2, 2, 1, stripes);
   }
+  if (p.outfit.pinstripes) {
+    const end = p.outfit.dress ? 13 : 9;
+    for (let x = 11; x < 20; x += 3) {
+      const start = p.outfit.neck === 'v' && x === 14 ? 3 : 1;
+      rect(g, x, ty + start, 1, end - start, p.outfit.pinstripes);
+    }
+  }
 
   if (p.fall) {
     const end = ty + FALL_STRANDS[p.fall];
@@ -988,6 +1002,10 @@ export function drawSide(
   up(15, base, 4, 1, sk);
   if (p.outfit.stripes) {
     for (let y = ty + 2; y < ty + 9; y += 2) up(13, y, 8, 1, p.outfit.stripes);
+  }
+  if (p.outfit.pinstripes) {
+    const end = p.outfit.dress ? 13 : 9;
+    for (let x = 14; x < 21; x += 3) up(x, ty + 1, 1, end - 1, p.outfit.pinstripes);
   }
 
   const hx = 8;
