@@ -427,7 +427,7 @@ export const PEOPLE: Person[] = [
       sleeves: 'short',
       neck: 'v',
       dress: true,
-      pinstripes: '#dcebf8',
+      pinstripes: '#b1cfec',
     },
     side: { short: 'crop' },
     earrings: true,
