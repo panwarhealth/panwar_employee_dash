@@ -417,8 +417,8 @@ export const PEOPLE: Person[] = [
   },
   {
     name: 'Claire',
-    hair: ['#5f5c60', '#8d8a8c', '#bdbabc'],
-    skin: ['#b98562', '#d9a882'],
+    hair: ['#2b2726', '#524d4a', '#aaa6a4'],
+    skin: ['#cf9f86', '#eec3ab'],
     fall: 0,
     texture: 'curly',
     outfit: { top: ['#6f9fcf', '#93bce3'], sleeves: 'short', neck: 'v', dress: true },
