@@ -23,17 +23,19 @@ const GROUP_TABS: {
   value: GroupBy;
   label: string;
   idKey: keyof ReportSearch;
+  filterBy: string;
 }[] = [
-  { value: 'client', label: 'Clients', idKey: 'clientIds' },
-  { value: 'job', label: 'Jobs', idKey: 'jobIds' },
-  { value: 'task', label: 'Tasks', idKey: 'taskIds' },
-  { value: 'person', label: 'Teammates', idKey: 'personIds' },
+  { value: 'client', label: 'Clients', idKey: 'clientIds', filterBy: 'client' },
+  { value: 'job', label: 'Jobs', idKey: 'jobIds', filterBy: 'job' },
+  { value: 'task', label: 'Tasks', idKey: 'taskIds', filterBy: 'task' },
+  { value: 'person', label: 'Teammates', idKey: 'personIds', filterBy: 'teammate' },
 ];
 
 function ReportsPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const [tab, setTab] = useState<'time' | 'saved'>('time');
+  const [find, setFind] = useState('');
   const manager = isManager(useTsViewer().data!.level);
   const group = GROUP_TABS.find((g) => g.value === (search.group ?? 'client'))!;
   const period = periodOf(search);
@@ -45,7 +47,10 @@ function ReportsPage() {
   });
   const set = (next: Partial<ReportSearch>) =>
     navigate({ search: (prev) => ({ ...prev, ...next }) });
-  const max = Math.max(...(summary.data?.rows.map((r) => r.hours) ?? [0]), 0.01);
+  const term = find.trim().toLowerCase();
+  const rows = (summary.data?.rows ?? []).filter((r) => r.name.toLowerCase().includes(term));
+  const max = Math.max(...rows.map((r) => r.hours), 0.01);
+  const shownTotal = term ? rows.reduce((sum, r) => sum + r.hours, 0) : (summary.data?.total ?? 0);
   const detailedSearch = {
     ...search,
     period,
@@ -105,13 +110,23 @@ function ReportsPage() {
                 key={g.value}
                 type="button"
                 className={g === group ? 'on' : ''}
-                onClick={() => set({ group: g.value })}
+                onClick={() => {
+                  setFind('');
+                  set({ group: g.value });
+                }}
               >
                 {g.label}
               </button>
             ))}
           </div>
           <div className="rtools">
+            <input
+              className="inp"
+              placeholder={`Filter by ${group.filterBy}`}
+              style={{ width: 280, marginRight: 'auto' }}
+              value={find}
+              onChange={(e) => setFind(e.target.value)}
+            />
             <label className="ck2" style={{ color: 'var(--ink-2)', marginRight: 6 }}>
               <input
                 type="checkbox"
@@ -147,7 +162,7 @@ function ReportsPage() {
                 </tr>
               </thead>
               <tbody>
-                {summary.data?.rows.map((r) => (
+                {rows.map((r) => (
                   <tr key={r.id}>
                     <td>
                       <Link
@@ -174,17 +189,19 @@ function ReportsPage() {
                     </td>
                   </tr>
                 ))}
-                {summary.data && summary.data.rows.length > 0 && (
+                {rows.length > 0 && (
                   <tr className="tot">
                     <td>Total</td>
-                    <td className="rh">{fmtDec(summary.data.total)}</td>
+                    <td className="rh">{fmtDec(shownTotal)}</td>
                     <td />
                   </tr>
                 )}
               </tbody>
             </table>
-            {summary.data?.rows.length === 0 && (
-              <div className="empty">No time in this timeframe</div>
+            {summary.data && rows.length === 0 && (
+              <div className="empty">
+                {term ? `No ${group.filterBy} matches the filter` : 'No time in this timeframe'}
+              </div>
             )}
           </div>
         </>
