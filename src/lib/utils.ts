@@ -10,6 +10,8 @@ export function saveBlob(blob: Blob, fileName: string) {
   const anchor = document.createElement('a');
   anchor.href = href;
   anchor.download = fileName;
+  document.body.appendChild(anchor);
   anchor.click();
-  URL.revokeObjectURL(href);
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 40_000);
 }
