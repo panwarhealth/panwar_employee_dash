@@ -5,6 +5,7 @@ import { ts, type ReportFilter } from '@/api/timesheets';
 import { errorText, useTsViewer } from '@/hooks/useTimesheets';
 import { addDays, fmtDec, isAdmin, jobLabel, todayIso, toIso } from '@/lib/timesheets';
 import { ActionsMenu } from '@/components/timesheets/ActionsMenu';
+import { ExportMenu } from '@/components/timesheets/ExportMenu';
 import { JobChart } from '@/components/timesheets/JobChart';
 
 export const Route = createFileRoute('/app/timesheets/jobs/$jobId/')({
@@ -157,16 +158,7 @@ function JobPage() {
             <option value="this">This month</option>
             <option value="last">Last month</option>
           </select>
-          <ActionsMenu
-            label="Export"
-            actions={[
-              {
-                label: 'Excel',
-                onSelect: () => ts.exportReport(filter, 'xlsx'),
-              },
-              { label: 'CSV', onSelect: () => ts.exportReport(filter, 'csv') },
-            ]}
-          />
+          <ExportMenu filter={filter} />
         </div>
       </div>
 

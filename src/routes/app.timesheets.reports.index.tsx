@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ts, type GroupBy } from '@/api/timesheets';
 import { errorText, useTsViewer } from '@/hooks/useTimesheets';
 import { fmtDate, fmtDec, isManager } from '@/lib/timesheets';
-import { ActionsMenu } from '@/components/timesheets/ActionsMenu';
+import { ExportMenu } from '@/components/timesheets/ExportMenu';
+import { FREQUENCIES } from '@/components/timesheets/reportFrequencies';
 import { SaveReportButton } from '@/components/timesheets/SaveReportButton';
 import { TimeframeBar } from '@/components/timesheets/TimeframeBar';
 import {
@@ -34,7 +35,7 @@ const GROUP_TABS: {
 function ReportsPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const [tab, setTab] = useState<'time' | 'saved'>('time');
+  const [tab, setTab] = useState<'time' | 'saved' | 'scheduled'>('time');
   const [find, setFind] = useState('');
   const manager = isManager(useTsViewer().data!.level);
   const group = GROUP_TABS.find((g) => g.value === (search.group ?? 'client'))!;
@@ -79,6 +80,13 @@ function ReportsPage() {
           </button>
           <button
             type="button"
+            className={tab === 'scheduled' ? 'on' : ''}
+            onClick={() => setTab('scheduled')}
+          >
+            Scheduled emails
+          </button>
+          <button
+            type="button"
             onClick={() => navigate({ to: '/app/timesheets/reports/activity' })}
           >
             Activity log
@@ -91,6 +99,8 @@ function ReportsPage() {
 
       {tab === 'saved' ? (
         <SavedReports />
+      ) : tab === 'scheduled' ? (
+        <ScheduledEmails />
       ) : (
         <>
           <div
@@ -135,19 +145,7 @@ function ReportsPage() {
               />{' '}
               Open jobs only
             </label>
-            <ActionsMenu
-              label="Export"
-              actions={[
-                {
-                  label: 'Excel',
-                  onSelect: () => ts.exportReport(filter, 'xlsx'),
-                },
-                {
-                  label: 'CSV',
-                  onSelect: () => ts.exportReport(filter, 'csv'),
-                },
-              ]}
-            />
+            <ExportMenu filter={filter} />
           </div>
           {summary.error && <p className="err">{errorText(summary.error)}</p>}
           <div className="card rt">
@@ -253,6 +251,70 @@ function SavedReports() {
       </table>
       {reports.data?.length === 0 && (
         <div className="empty">No saved reports yet. Use Save report on any report.</div>
+      )}
+    </div>
+  );
+}
+
+function ScheduledEmails() {
+  const queryClient = useQueryClient();
+  const schedules = useQuery({
+    queryKey: ['ts', 'report-schedules'],
+    queryFn: ts.reportSchedules,
+  });
+  const remove = useMutation({
+    mutationFn: ts.deleteReportSchedule,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ts', 'report-schedules'] }),
+  });
+  const day = (iso: string) =>
+    new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  return (
+    <div className="card rt saved">
+      {(schedules.error || remove.error) && (
+        <p className="err">{errorText(schedules.error ?? remove.error)}</p>
+      )}
+      <table>
+        <tbody>
+          {schedules.data?.map((s) => (
+            <tr key={s.id}>
+              <td>
+                <Link
+                  to="/app/timesheets/reports/detailed"
+                  search={{
+                    period: s.frequency === 'monthly' ? 'month' : 'week',
+                    clientIds: s.clientIds.join(',') || undefined,
+                    jobIds: s.jobIds.join(',') || undefined,
+                    taskIds: s.taskIds.join(',') || undefined,
+                    personIds: s.personIds.join(',') || undefined,
+                    roles: s.roles.join('|') || undefined,
+                    openOnly: s.openOnly || undefined,
+                  }}
+                >
+                  {s.name}
+                </Link>
+              </td>
+              <td className="hint">
+                {FREQUENCIES.find((f) => f.value === s.frequency)!.label},{' '}
+                {s.format === 'xlsx' ? 'Excel' : 'CSV'}
+              </td>
+              <td className="hint">Next email {day(s.nextSendAt)}</td>
+              <td className="hint">
+                {s.lastSentAt ? `Last sent ${day(s.lastSentAt)}` : 'Not sent yet'}
+              </td>
+              <td className="ja">
+                <button type="button" className="link" onClick={() => remove.mutate(s.id)}>
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {schedules.data?.length === 0 && (
+        <div className="empty">
+          No scheduled emails yet. Open a report, select Export, then Email on a schedule.
+        </div>
       )}
     </div>
   );

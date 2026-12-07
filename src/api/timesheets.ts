@@ -307,6 +307,27 @@ export interface SavedReport {
   createdAt: string;
 }
 
+export type ReportFrequency = 'weekly' | 'monthly' | 'fiveminutes';
+export type ReportFormat = 'xlsx' | 'csv';
+
+export interface ReportScheduleBody {
+  name: string;
+  frequency: ReportFrequency;
+  format: ReportFormat;
+  clientIds: string[];
+  jobIds: string[];
+  taskIds: string[];
+  personIds: string[];
+  roles: string[];
+  openOnly: boolean;
+}
+
+export interface ReportSchedule extends ReportScheduleBody {
+  id: string;
+  nextSendAt: string;
+  lastSentAt: string | null;
+}
+
 export type GroupBy = 'client' | 'job' | 'task' | 'person';
 
 export interface ReportFilter {
@@ -469,4 +490,10 @@ export const ts = {
     }),
   deleteSavedReport: (id: string) =>
     apiFetch<void>(`/ts/saved-reports/${id}`, { method: 'DELETE' }),
+  reportSchedules: () =>
+    apiFetch<{ schedules: ReportSchedule[] }>('/ts/report-schedules').then((r) => r.schedules),
+  createReportSchedule: (body: ReportScheduleBody) =>
+    apiFetch<ReportSchedule>('/ts/report-schedules', { method: 'POST', body }),
+  deleteReportSchedule: (id: string) =>
+    apiFetch<void>(`/ts/report-schedules/${id}`, { method: 'DELETE' }),
 };

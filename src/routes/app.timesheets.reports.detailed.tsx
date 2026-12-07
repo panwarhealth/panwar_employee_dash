@@ -5,6 +5,7 @@ import { ts, type DetailedEntry, type JobRow, type ReportOption } from '@/api/ti
 import { errorText } from '@/hooks/useTimesheets';
 import { fmtDate, fmtDec, jobLabel } from '@/lib/timesheets';
 import { ActionsMenu } from '@/components/timesheets/ActionsMenu';
+import { ExportMenu } from '@/components/timesheets/ExportMenu';
 import { EntryModal } from '@/components/timesheets/EntryModal';
 import { JobPicker } from '@/components/timesheets/JobPicker';
 import { MultiSelect } from '@/components/timesheets/MultiSelect';
@@ -206,13 +207,7 @@ function DetailedPage() {
               },
             ]}
           />
-          <ActionsMenu
-            label="Export"
-            actions={[
-              { label: 'Excel', onSelect: () => ts.exportReport(filter, 'xlsx') },
-              { label: 'CSV', onSelect: () => ts.exportReport(filter, 'csv') },
-            ]}
-          />
+          <ExportMenu filter={filter} />
         </div>
       </div>
       {report.error && <p className="err">{errorText(report.error)}</p>}
