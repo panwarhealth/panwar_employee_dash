@@ -26,6 +26,7 @@ const AVAILABLE_ROLES = [
   { value: 'course-editor', label: 'Course Editor' },
   { value: 'timesheets-admin', label: 'Justin Admin' },
   { value: 'timesheets-manager', label: 'Justin Manager' },
+  { value: 'job-board-admin', label: 'Job board admin' },
 ];
 
 function AdminPage() {

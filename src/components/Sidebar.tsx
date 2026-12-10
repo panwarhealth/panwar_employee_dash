@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useHasRole } from '@/hooks/useAuth';
-import { COURSE_EDITOR_ROLES, MAILER_ROLES } from '@/lib/roles';
+import { COURSE_EDITOR_ROLES, JOB_BOARD_ROLES, MAILER_ROLES } from '@/lib/roles';
 
 interface NavItem {
   to: string;
@@ -32,6 +32,7 @@ function useNavItems(): NavItem[] {
   const canEdit = useHasRole('panwar-admin', 'dashboard-editor', 'medical-writer');
   const canMail = useHasRole(...MAILER_ROLES);
   const canCourse = useHasRole(...COURSE_EDITOR_ROLES);
+  const canBoard = useHasRole(...JOB_BOARD_ROLES);
 
   return [
     { to: '/app', label: 'Home', icon: LayoutGrid, exact: true },
@@ -39,6 +40,7 @@ function useNavItems(): NavItem[] {
     ...(canMail ? [{ to: '/app/edm', label: 'eDM Mailer', icon: Mail }] : []),
     ...(canCourse ? [{ to: '/app/courses', label: 'Course Editor', icon: MonitorPlay }] : []),
     { to: '/app/timesheets', label: 'Justin', icon: Clock },
+    ...(canBoard ? [{ to: '/app/board', label: 'Job Board', icon: Kanban }] : []),
     { to: '/app/board-vote', label: 'Job board vote', icon: Kanban },
     { to: '/app/qr', label: 'QR Codes', icon: QrCode },
     { to: '/app/links', label: 'UTM Links', icon: Link2 },
