@@ -69,7 +69,7 @@ export function EmployeeShell() {
             </button>
           </div>
         </header>
-        <main className="flex-1 overflow-y-auto bg-ph-charcoal/5 p-4 md:p-6">
+        <main data-scroll-restoration-id="main" className="flex-1 overflow-y-auto bg-ph-charcoal/5 p-4 md:p-6">
           <Outlet />
         </main>
       </div>

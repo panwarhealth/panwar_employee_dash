@@ -21,6 +21,9 @@ const router = createRouter({
   routeTree,
   defaultPreload: 'intent',
   context: { queryClient },
+  scrollRestoration: true,
+  getScrollRestorationKey: (location) => location.pathname,
+  scrollToTopSelectors: ['[data-scroll-restoration-id="main"]'],
 });
 
 declare module '@tanstack/react-router' {

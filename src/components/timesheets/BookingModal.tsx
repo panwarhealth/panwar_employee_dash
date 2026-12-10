@@ -190,7 +190,9 @@ export function BookingModal({
             type="date"
             value={from}
             onChange={(e) => {
-              setFrom(e.target.value);
+              const next = e.target.value;
+              if (next && next > to) setTo(addDays(next, Math.max(0, daysApart(from, to))));
+              setFrom(next);
               setTotalText(null);
             }}
           />
@@ -200,6 +202,7 @@ export function BookingModal({
           <input
             className="inp"
             type="date"
+            min={from}
             value={to}
             onChange={(e) => {
               setTo(e.target.value);
