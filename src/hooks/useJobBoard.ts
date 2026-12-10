@@ -1,0 +1,61 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  findJobs,
+  getBoard,
+  getCard,
+  getClients,
+  getFeed,
+  getFinancials,
+  getMe,
+  getTags,
+  searchCards,
+} from '@/api/jobBoard';
+import { ApiError } from '@/api/client';
+
+export const jbKeys = {
+  all: ['jb'] as const,
+  board: ['jb', 'board'] as const,
+  me: ['jb', 'me'] as const,
+  tags: ['jb', 'tags'] as const,
+  clients: ['jb', 'clients'] as const,
+  search: (q: string) => ['jb', 'search', q] as const,
+  jobs: (q: string) => ['jb', 'jobs', q] as const,
+  card: (id: string) => ['jb', 'card', id] as const,
+  feed: (id: string) => ['jb', 'feed', id] as const,
+  financials: (id: string) => ['jb', 'financials', id] as const,
+};
+
+const noRetryOnClientError = (count: number, error: unknown) =>
+  !(error instanceof ApiError && error.status < 500) && count < 2;
+
+export const useBoard = () => useQuery({ queryKey: jbKeys.board, queryFn: getBoard });
+
+export const useMeView = () => useQuery({ queryKey: jbKeys.me, queryFn: getMe });
+
+export const useTags = () => useQuery({ queryKey: jbKeys.tags, queryFn: getTags });
+
+export const useClients = () => useQuery({ queryKey: jbKeys.clients, queryFn: getClients, staleTime: 5 * 60_000 });
+
+export const useSearch = (q: string) =>
+  useQuery({ queryKey: jbKeys.search(q), queryFn: () => searchCards(q), enabled: q.length > 0 });
+
+export const useJobSearch = (q: string) =>
+  useQuery({ queryKey: jbKeys.jobs(q), queryFn: () => findJobs(q), enabled: q.trim().length > 0 });
+
+export const useCard = (id: string) =>
+  useQuery({ queryKey: jbKeys.card(id), queryFn: () => getCard(id), retry: noRetryOnClientError });
+
+export const useFeed = (id: string) => useQuery({ queryKey: jbKeys.feed(id), queryFn: () => getFeed(id) });
+
+export const useFinancials = (id: string, linked: boolean) =>
+  useQuery({ queryKey: jbKeys.financials(id), queryFn: () => getFinancials(id), enabled: linked });
+
+export function useJbMutation<TArgs, TResult>(fn: (args: TArgs) => Promise<TResult>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: jbKeys.all }),
+  });
+}
+
+export const errorText = (error: unknown) => (error instanceof Error ? error.message : 'Something went wrong.');
