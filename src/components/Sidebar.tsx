@@ -41,7 +41,6 @@ function useNavItems(): NavItem[] {
     ...(canCourse ? [{ to: '/app/courses', label: 'Course Editor', icon: MonitorPlay }] : []),
     { to: '/app/timesheets', label: 'Justin', icon: Clock },
     ...(canBoard ? [{ to: '/app/board', label: 'Job Board', icon: Kanban }] : []),
-    { to: '/app/board-vote', label: 'Job board vote', icon: Kanban },
     { to: '/app/qr', label: 'QR Codes', icon: QrCode },
     { to: '/app/links', label: 'UTM Links', icon: Link2 },
     ...(isAdmin ? [{ to: '/app/admin', label: 'Users & Roles', icon: Shield }] : []),
