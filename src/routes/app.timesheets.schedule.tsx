@@ -393,7 +393,12 @@ function SchedulePage() {
         style={{ left: pct(i * 7), width: pct(7) }}
         title={holidayNames(days.slice(i * 7, i * 7 + 7))}
       >
-        <b>{w.percent === null ? '–' : `${w.percent}%`}</b>
+        <b>
+          {w.percent === null ? '–' : `${w.percent}%`}
+          {days.slice(i * 7, i * 7 + 7).some((d) => d.holiday && d.off > 0) && (
+            <span className="ph-tag">PH</span>
+          )}
+        </b>
         <small>
           {hrs(w.booked)} hrs{w.off > 0 ? ` + ${hrs(w.off)} off` : ''}
         </small>
@@ -409,7 +414,7 @@ function SchedulePage() {
         title={d.holiday ?? undefined}
       >
         <b>{hrs(d.booked)}h</b>
-        {d.off > 0 && <small>{d.holiday ? 'holiday' : 'off'}</small>}
+        {d.off > 0 && <small>{d.holiday ? 'PH' : 'off'}</small>}
       </div>
     );
 
