@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Link2, Lock, X } from 'lucide-react';
 import { addLink, addTag, editCard, linkHref, removeLink, removeTag, type JbCard } from '@/api/jobBoard';
@@ -209,7 +209,9 @@ function Description({ card }: { card: JbCard }) {
           {save.isError && <p className="mt-1 text-[13px] text-[#a32117]">{errorText(save.error)}</p>}
         </div>
       ) : card.description ? (
-        <p className="whitespace-pre-wrap leading-relaxed text-[#2f3030]">{card.description}</p>
+        <p className="whitespace-pre-wrap leading-relaxed text-[#2f3030] [overflow-wrap:anywhere]">
+          <Markdown text={card.description} />
+        </p>
       ) : (
         <p className="text-[#8a8b8d]">No description yet.</p>
       )}
@@ -263,7 +265,7 @@ function Links({ card }: { card: JbCard }) {
         {card.links.map((l, i) => (
           <div key={l.id} className={`group flex items-center gap-2.5 px-0.5 py-1.5 ${i > 0 ? 'border-t border-[#e7e6eb]' : ''}`}>
             <Link2 className="h-3.5 w-3.5 text-ph-purple" />
-            <a href={linkHref(card.id, l)} target="_blank" rel="noreferrer" className="flex-1 font-medium text-ph-purple hover:underline">
+            <a href={linkHref(card.id, l)} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate font-medium text-ph-purple hover:underline">
               {l.title}
             </a>
             <button
@@ -280,4 +282,61 @@ function Links({ card }: { card: JbCard }) {
       {(add.error ?? remove.error) && <p className="mt-1 text-[13px] text-[#a32117]">{errorText(add.error ?? remove.error)}</p>}
     </section>
   );
+}
+
+const inline =
+  /\[([^\]]*)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)|\*\*([^*]+)\*\*|(https?:\/\/[^\s<>()]+)|(?<![\w\\])_([^_\n]+)_(?!\w)/g;
+const linkClass = 'font-medium text-ph-purple hover:underline';
+
+function unescape(text: string) {
+  return text.replace(/\\([\\`*_{}[\]()#+\-.!>|~])/g, '$1');
+}
+
+function Inline({ text }: { text: string }) {
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(inline)) {
+    parts.push(unescape(text.slice(last, m.index)));
+    const [, label, url, bold, bare, italic] = m;
+    if (url)
+      parts.push(
+        <a key={m.index} href={url} target="_blank" rel="noreferrer" className={linkClass}>
+          {unescape(label || url)}
+        </a>,
+      );
+    else if (bold)
+      parts.push(
+        <strong key={m.index} className="font-semibold">
+          {unescape(bold)}
+        </strong>,
+      );
+    else if (italic) parts.push(<em key={m.index}>{unescape(italic)}</em>);
+    else
+      parts.push(
+        <a key={m.index} href={bare} target="_blank" rel="noreferrer" className={linkClass}>
+          {bare}
+        </a>,
+      );
+    last = m.index + m[0].length;
+  }
+  parts.push(unescape(text.slice(last)));
+  return <>{parts}</>;
+}
+
+function Markdown({ text }: { text: string }) {
+  return text.split('\n').map((line, i) => {
+    const heading = /^#{1,6}\s+(.*)$/.exec(line);
+    return (
+      <Fragment key={i}>
+        {i > 0 && '\n'}
+        {heading ? (
+          <strong className="font-semibold">
+            <Inline text={heading[1]} />
+          </strong>
+        ) : (
+          <Inline text={line} />
+        )}
+      </Fragment>
+    );
+  });
 }
