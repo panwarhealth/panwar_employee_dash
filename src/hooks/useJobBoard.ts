@@ -1,8 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   findJobs,
   getBell,
   getBoard,
+  getCalendar,
+  getCalendarFeed,
   getCard,
   getClients,
   getFeed,
@@ -20,6 +22,8 @@ export const jbKeys = {
   board: ['jb', 'board'] as const,
   me: ['jb', 'me'] as const,
   bell: ['jb', 'bell'] as const,
+  calendar: (from: string, to: string, people: string[]) => ['jb', 'calendar', from, to, people.join(',')] as const,
+  calendarFeed: ['jb', 'calendar-feed'] as const,
   notifySettings: ['jb', 'notify-settings'] as const,
   tags: ['jb', 'tags'] as const,
   templates: ['jb', 'templates'] as const,
@@ -37,6 +41,12 @@ const noRetryOnClientError = (count: number, error: unknown) =>
 export const useBoard = () => useQuery({ queryKey: jbKeys.board, queryFn: getBoard });
 
 export const useBell = () => useQuery({ queryKey: jbKeys.bell, queryFn: getBell, refetchInterval: 60_000 });
+
+export const useCalendar = (from: string, to: string, people: string[]) =>
+  useQuery({ queryKey: jbKeys.calendar(from, to, people), queryFn: () => getCalendar(from, to, people), placeholderData: keepPreviousData });
+
+export const useCalendarFeed = (enabled: boolean) =>
+  useQuery({ queryKey: jbKeys.calendarFeed, queryFn: getCalendarFeed, enabled, staleTime: Infinity });
 
 export const useNotifySettings = () => useQuery({ queryKey: jbKeys.notifySettings, queryFn: getNotifySettings });
 

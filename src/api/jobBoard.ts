@@ -120,6 +120,17 @@ export interface JbMovePrompt {
   listName: string;
 }
 
+export interface JbCalendarStep {
+  stepId: string;
+  text: string;
+  dueDate: string;
+  done: boolean;
+  personId: string | null;
+  cardId: string;
+  code: string | null;
+  client: JbClient | null;
+}
+
 export interface JbBellItem {
   id: string;
   kind: JbNotifyKind;
@@ -366,3 +377,10 @@ export const getNotifySettings = () =>
   apiFetch<{ settings: JbNotifySetting[] }>('/jb/me/notify-settings').then((r) => r.settings);
 export const saveNotifySettings = (settings: JbNotifySetting[]) =>
   apiFetch<{ settings: JbNotifySetting[] }>('/jb/me/notify-settings', { method: 'PUT', body: { settings } }).then((r) => r.settings);
+
+export const getCalendar = (from: string, to: string, people: string[]) => {
+  const q = new URLSearchParams({ from, to });
+  if (people.length) q.set('people', people.join(','));
+  return apiFetch<{ steps: JbCalendarStep[] }>(`/jb/calendar?${q}`).then((r) => r.steps);
+};
+export const getCalendarFeed = () => apiFetch<{ url: string }>('/jb/me/calendar-feed').then((r) => r.url);
