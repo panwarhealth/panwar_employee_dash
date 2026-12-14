@@ -114,20 +114,27 @@ export function BoardHeader({
             <span className="rounded-[4px] border border-[#e7e6eb] px-[5px] text-[11px]">Ctrl K</span>
           </label>
         )}
-        <Link
-          to="/app/board/calendar"
-          className={cn(
-            'flex h-[38px] items-center rounded-full border px-4 text-sm font-medium',
-            dark ? 'border-white/60 text-white hover:bg-white/10' : 'border-[#e7e6eb] text-[#4a4b4d] hover:bg-black/5',
-          )}
-          activeProps={{ className: dark ? '!bg-white !text-ph-purple' : '!bg-ph-purple !border-ph-purple !text-white' }}
-        >
-          Calendar
-        </Link>
+        <NavPill to="/app/board/calendar" label="Calendar" dark={dark} />
+        {isAdmin && <NavPill to="/app/board/activity" label="Activity" dark={dark} />}
         <BellButton dark={dark} />
         {isAdmin && <AdminMenu dark={dark} />}
       </div>
     </div>
+  );
+}
+
+function NavPill({ to, label, dark }: { to: '/app/board/calendar' | '/app/board/activity'; label: string; dark: boolean }) {
+  return (
+    <Link
+      to={to}
+      className={cn(
+        'flex h-[38px] items-center rounded-full border px-4 text-sm font-medium',
+        dark ? 'border-white/60 text-white hover:bg-white/10' : 'border-[#e7e6eb] text-[#4a4b4d] hover:bg-black/5',
+      )}
+      activeProps={{ className: dark ? '!bg-white !text-ph-purple' : '!bg-ph-purple !border-ph-purple !text-white' }}
+    >
+      {label}
+    </Link>
   );
 }
 

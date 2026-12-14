@@ -131,6 +131,28 @@ export interface JbCalendarStep {
   client: JbClient | null;
 }
 
+export const ACTIVITY = { Created: 0, Moved: 1, Ticked: 2, Comment: 3, Edited: 4, People: 5, Archived: 6, Deleted: 7 } as const;
+export type JbActivityKind = (typeof ACTIVITY)[keyof typeof ACTIVITY];
+
+export interface JbLogRow {
+  id: string;
+  at: string;
+  personId: string | null;
+  personName: string | null;
+  kind: JbActivityKind;
+  text: string;
+  cardId: string | null;
+  cardLabel: string;
+  clientColor: string | null;
+}
+
+export interface JbLogQuery {
+  person?: string;
+  kind?: JbActivityKind;
+  from?: string;
+  q?: string;
+}
+
 export interface JbBellItem {
   id: string;
   kind: JbNotifyKind;
@@ -384,3 +406,13 @@ export const getCalendar = (from: string, to: string, people: string[]) => {
   return apiFetch<{ steps: JbCalendarStep[] }>(`/jb/calendar?${q}`).then((r) => r.steps);
 };
 export const getCalendarFeed = () => apiFetch<{ url: string }>('/jb/me/calendar-feed').then((r) => r.url);
+
+export const getActivity = (query: JbLogQuery, cursor: string | null) => {
+  const q = new URLSearchParams();
+  if (query.person) q.set('person', query.person);
+  if (query.kind !== undefined) q.set('kind', String(query.kind));
+  if (query.from) q.set('from', query.from);
+  if (query.q) q.set('q', query.q);
+  if (cursor) q.set('cursor', cursor);
+  return apiFetch<{ rows: JbLogRow[]; next: string | null }>(`/jb/admin/activity?${q}`);
+};

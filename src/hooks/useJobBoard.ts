@@ -1,7 +1,8 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   findJobs,
   getBell,
+  getActivity,
   getBoard,
   getCalendar,
   getCalendarFeed,
@@ -14,6 +15,7 @@ import {
   getTags,
   getTemplates,
   searchCards,
+  type JbLogQuery,
 } from '@/api/jobBoard';
 import { ApiError } from '@/api/client';
 
@@ -22,6 +24,7 @@ export const jbKeys = {
   board: ['jb', 'board'] as const,
   me: ['jb', 'me'] as const,
   bell: ['jb', 'bell'] as const,
+  activity: (query: JbLogQuery) => ['jb', 'activity', query] as const,
   calendar: (from: string, to: string, people: string[]) => ['jb', 'calendar', from, to, people.join(',')] as const,
   calendarFeed: ['jb', 'calendar-feed'] as const,
   notifySettings: ['jb', 'notify-settings'] as const,
@@ -47,6 +50,15 @@ export const useCalendar = (from: string, to: string, people: string[]) =>
 
 export const useCalendarFeed = (enabled: boolean) =>
   useQuery({ queryKey: jbKeys.calendarFeed, queryFn: getCalendarFeed, enabled, staleTime: Infinity });
+
+export const useActivity = (query: JbLogQuery) =>
+  useInfiniteQuery({
+    queryKey: jbKeys.activity(query),
+    queryFn: ({ pageParam }) => getActivity(query, pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.next,
+    placeholderData: keepPreviousData,
+  });
 
 export const useNotifySettings = () => useQuery({ queryKey: jbKeys.notifySettings, queryFn: getNotifySettings });
 
