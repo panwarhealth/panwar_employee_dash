@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Bell, Search, Settings } from 'lucide-react';
-import { LOOK, type JbLook } from '@/api/jobBoard';
+import { LOOK, exportBoard, type JbLook } from '@/api/jobBoard';
 import { useBell } from '@/hooks/useJobBoard';
+import { todayIso } from '@/lib/timesheets';
 import { cn } from '@/lib/utils';
 import { BellDrawer } from './BellDrawer';
 
@@ -140,6 +141,16 @@ function NavPill({ to, label, dark }: { to: '/app/board/calendar' | '/app/board/
 
 function AdminMenu({ dark }: { dark: boolean }) {
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState<'csv' | 'json' | null>(null);
+  const [failed, setFailed] = useState(false);
+  const download = (format: 'csv' | 'json') => {
+    setBusy(format);
+    setFailed(false);
+    exportBoard(format, todayIso())
+      .then(() => setOpen(false))
+      .catch(() => setFailed(true))
+      .finally(() => setBusy(null));
+  };
   return (
     <div className="relative">
       <button
@@ -153,13 +164,27 @@ function AdminMenu({ dark }: { dark: boolean }) {
         <Settings className="h-4 w-4" />
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-1.5 w-48 overflow-hidden rounded-[10px] border border-[#e7e6eb] bg-white py-1 text-sm text-[#1f2020] shadow-lg">
+        <div className="absolute right-0 top-full z-30 mt-1.5 w-60 overflow-hidden rounded-[10px] border border-[#e7e6eb] bg-white py-1 text-sm text-[#1f2020] shadow-lg">
           <Link to="/app/board/templates" onMouseDown={(e) => e.preventDefault()} className="block px-3.5 py-2 hover:bg-[#f7f3fa]">
             Templates
           </Link>
           <Link to="/app/board/settings" onMouseDown={(e) => e.preventDefault()} className="block px-3.5 py-2 hover:bg-[#f7f3fa]">
             Board settings
           </Link>
+          <div className="my-1 border-t border-[#e7e6eb]" />
+          {(['csv', 'json'] as const).map((format) => (
+            <button
+              key={format}
+              type="button"
+              disabled={busy !== null}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => download(format)}
+              className="block w-full px-3.5 py-2 text-left hover:bg-[#f7f3fa] disabled:opacity-50"
+            >
+              {busy === format ? 'Downloading…' : `Export all cards (${format.toUpperCase()})`}
+            </button>
+          ))}
+          {failed && <p className="px-3.5 pb-2 text-xs text-[#a32117]">The export failed. Please try again.</p>}
         </div>
       )}
     </div>

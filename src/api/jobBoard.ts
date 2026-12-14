@@ -1,4 +1,4 @@
-import { apiFetch } from './client';
+import { apiDownload, apiFetch } from './client';
 
 export const LOOK = { Colour: 0, Quiet: 1 } as const;
 export type JbLook = (typeof LOOK)[keyof typeof LOOK];
@@ -438,3 +438,6 @@ export const updateList = (id: string, data: JbListWrite) => apiFetch<JbAdminLis
 export const setListArchived = (id: string, archived: boolean) =>
   apiFetch<void>(`/jb/admin/lists/${id}/archived`, { method: 'PUT', body: { archived } });
 export const reorderLists = (ids: string[]) => apiFetch<void>('/jb/admin/lists/order', { method: 'PUT', body: { ids } });
+
+export const exportBoard = (format: 'csv' | 'json', date: string) =>
+  apiDownload(`/jb/admin/export.${format}`, `job-board-${date}.${format}`);
