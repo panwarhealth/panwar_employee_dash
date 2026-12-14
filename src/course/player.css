@@ -1,3 +1,121 @@
+:where(.cp, .cp *),
+:where(.cp, .cp *)::before,
+:where(.cp, .cp *)::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: #e5e7eb;
+}
+:where(.cp) {
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.cp) hr {
+  height: 0;
+  color: inherit;
+  border-top-width: 1px;
+}
+:where(.cp) abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+:where(.cp) :is(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+:where(.cp) a {
+  color: inherit;
+  text-decoration: inherit;
+}
+:where(.cp) :is(b, strong) {
+  font-weight: bolder;
+}
+:where(.cp) :is(code, kbd, samp, pre) {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+  font-size: 1em;
+}
+:where(.cp) small {
+  font-size: 80%;
+}
+:where(.cp) :is(sub, sup) {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+:where(.cp) sub {
+  bottom: -0.25em;
+}
+:where(.cp) sup {
+  top: -0.5em;
+}
+:where(.cp) table {
+  text-indent: 0;
+  border-color: inherit;
+  border-collapse: collapse;
+}
+:where(.cp) :is(button, input, optgroup, select, textarea) {
+  font-family: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  font-size: 100%;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+:where(.cp) :is(button, select) {
+  text-transform: none;
+}
+:where(.cp) :is(button, input:where([type='button'], [type='reset'], [type='submit'])) {
+  -webkit-appearance: button;
+  background-color: transparent;
+  background-image: none;
+}
+:where(.cp) :is(blockquote, dl, dd, h1, h2, h3, h4, h5, h6, hr, figure, p, pre, fieldset) {
+  margin: 0;
+}
+:where(.cp) :is(fieldset, legend, dialog) {
+  padding: 0;
+}
+:where(.cp) :is(ol, ul, menu) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+:where(.cp) textarea {
+  resize: vertical;
+}
+:where(.cp) :is(input, textarea)::placeholder {
+  opacity: 1;
+  color: #9ca3af;
+}
+:where(.cp) :is(button, [role='button']) {
+  cursor: pointer;
+}
+:where(.cp) :disabled {
+  cursor: default;
+}
+:where(.cp) :is(img, svg, video, canvas, audio, iframe, embed, object) {
+  display: block;
+  vertical-align: middle;
+}
+:where(.cp) :is(img, video) {
+  max-width: 100%;
+  height: auto;
+}
+:where(.cp) [hidden]:where(:not([hidden='until-found'])) {
+  display: none;
+}
+
 .cp {
   --cp-accent: #702f8f;
   --cp-ink: #2f3030;
