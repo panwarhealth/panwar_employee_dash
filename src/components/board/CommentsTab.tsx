@@ -213,11 +213,11 @@ function CommentItem({
                 href={a.url}
                 target="_blank"
                 rel="noreferrer"
-                className="mb-1.5 mr-1.5 mt-1 inline-flex items-center gap-2 rounded-[8px] border border-[#e7e6eb] py-1.5 pl-1.5 pr-2.5 text-[13px] font-semibold text-[#1f2020] hover:border-ph-purple/40"
+                className="mb-1.5 mr-1.5 mt-1 inline-flex max-w-full items-center gap-2 rounded-[8px] border border-[#e7e6eb] py-1.5 pl-1.5 pr-2.5 text-[13px] font-semibold text-[#1f2020] hover:border-ph-purple/40"
               >
                 <FileBadge name={a.title} />
-                {a.title}
-                <small className="text-[11px] font-medium text-[#6a6b6d]">SharePoint</small>
+                <span className="min-w-0 truncate">{a.title}</span>
+                <small className="shrink-0 text-[11px] font-medium text-[#6a6b6d]">{linkSource(a.url)}</small>
               </a>
             ))}
           </>
@@ -303,4 +303,13 @@ function CommentItem({
       </div>
     </div>
   );
+}
+
+function linkSource(url: string) {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    return host.endsWith('sharepoint.com') ? 'SharePoint' : host;
+  } catch {
+    return 'Link';
+  }
 }
