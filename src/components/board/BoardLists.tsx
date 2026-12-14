@@ -77,6 +77,7 @@ export function BoardLists({
     <div className="flex items-start gap-[14px] overflow-x-auto px-7 pb-10">
       {board.lists.map((list, i) => {
         const shown = tilesInList(tiles, list.id);
+        if (search && shown.length === 0) return null;
         const left = shown.reduce((a, t) => a + (t.stepsTotal - t.stepsDone), 0);
         const late = shown.filter((t) => t.stepsLate > 0).length;
         const quiet = look === LOOK.Quiet;
@@ -111,11 +112,6 @@ export function BoardLists({
               colour={colour}
               onAdd={search ? undefined : () => setComposing(list.id)}
             />
-            {search && shown.length === 0 && (
-              <div className="px-1 pb-2 pt-1.5 text-[13px] text-[#6a6b6d]">
-                {search.isTag ? 'No cards with this tag' : 'No matching cards'}
-              </div>
-            )}
             {shown.map((tile) => {
               const isOriginal = tile.listId === list.id && tile.id !== dragId;
               if (isOriginal) originalIndex += 1;
