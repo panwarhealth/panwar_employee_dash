@@ -79,9 +79,12 @@ export function BoardLists({
     e.preventDefault();
     const el = e.currentTarget;
     const startX = e.clientX;
+    const startY = e.clientY;
     const startLeft = el.scrollLeft;
+    const startTop = el.scrollTop;
     const onMove = (m: globalThis.MouseEvent) => {
       el.scrollLeft = startLeft - (m.clientX - startX);
+      el.scrollTop = startTop - (m.clientY - startY);
     };
     const onUp = () => {
       window.removeEventListener('mousemove', onMove);
@@ -94,7 +97,7 @@ export function BoardLists({
   return (
     <div
       onMouseDown={pan}
-      className="flex min-h-0 flex-1 items-start gap-[14px] overflow-x-auto px-7 pb-4"
+      className="flex min-h-0 flex-1 items-start gap-[14px] overflow-auto px-7 pb-10"
     >
       {board.lists.map((list, i) => {
         const shown = tilesInList(tiles, list.id);
@@ -119,7 +122,7 @@ export function BoardLists({
               finishDrop();
             }}
             className={cn(
-              'box-border flex max-h-full w-[290px] flex-none flex-col gap-2',
+              'box-border flex w-[290px] flex-none flex-col gap-2',
               quiet ? 'rounded-[8px] bg-[#efeff1] p-2' : 'rounded-[10px] p-2.5',
             )}
             style={quiet ? undefined : { background: `${colour}17` }}
@@ -133,7 +136,7 @@ export function BoardLists({
               colour={colour}
               onAdd={search ? undefined : () => setComposing(list.id)}
             />
-            <div className="-mx-1 flex min-h-0 flex-col gap-2 overflow-y-auto px-1">
+            <div className="flex flex-col gap-2">
               {shown.map((tile) => {
                 const isOriginal = tile.listId === list.id && tile.id !== dragId;
                 if (isOriginal) originalIndex += 1;
