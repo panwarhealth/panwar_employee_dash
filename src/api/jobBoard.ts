@@ -1,4 +1,4 @@
-import { apiDownload, apiFetch } from './client';
+import { apiDownload, apiFetch, BASE_URL } from './client';
 
 export const LOOK = { Colour: 0, Quiet: 1 } as const;
 export type JbLook = (typeof LOOK)[keyof typeof LOOK];
@@ -71,6 +71,11 @@ export interface JbLink {
   id: string;
   title: string;
   url: string;
+  isFile: boolean;
+}
+
+export function linkHref(cardId: string, link: JbLink) {
+  return link.isFile ? `${BASE_URL}/jb/cards/${cardId}/links/${link.id}/file` : link.url;
 }
 
 export interface JbJobRef {

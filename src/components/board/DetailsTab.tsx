@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Link2, Lock, X } from 'lucide-react';
-import { addLink, addTag, editCard, removeLink, removeTag, type JbCard } from '@/api/jobBoard';
+import { addLink, addTag, editCard, linkHref, removeLink, removeTag, type JbCard } from '@/api/jobBoard';
 import { errorText, useClients, useJbMutation, useTags } from '@/hooks/useJobBoard';
 import { longDate } from '@/lib/jobBoard';
 import { ClientTile, GhostButton } from './bits';
@@ -263,7 +263,7 @@ function Links({ card }: { card: JbCard }) {
         {card.links.map((l, i) => (
           <div key={l.id} className={`group flex items-center gap-2.5 px-0.5 py-1.5 ${i > 0 ? 'border-t border-[#e7e6eb]' : ''}`}>
             <Link2 className="h-3.5 w-3.5 text-ph-purple" />
-            <a href={l.url} target="_blank" rel="noreferrer" className="flex-1 font-medium text-ph-purple hover:underline">
+            <a href={linkHref(card.id, l)} target="_blank" rel="noreferrer" className="flex-1 font-medium text-ph-purple hover:underline">
               {l.title}
             </a>
             <button
