@@ -14,7 +14,7 @@ import {
 } from '@/api/jobBoard';
 import { errorText, useBoard, useJbMutation } from '@/hooks/useJobBoard';
 import { todayIso } from '@/lib/timesheets';
-import { firstName, peopleById, pickable, shortDate } from '@/lib/jobBoard';
+import { firstName, linkSource, peopleById, pickable, shortDate } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
 import { Face, GhostButton } from './bits';
 import { StepPrompt, type PendingPrompt } from './StepPrompt';
@@ -247,9 +247,12 @@ function StepRow({
             setText(step.text);
             setEditing(true);
           }}
-          className={cn('flex-1 cursor-text text-sm', isDone ? 'text-[#8a8b8d] line-through' : 'text-[#1f2020]')}
+          className={cn(
+            'flex-1 cursor-text text-sm [overflow-wrap:anywhere]',
+            isDone ? 'text-[#8a8b8d] line-through' : 'text-[#1f2020]',
+          )}
         >
-          {step.text}
+          <StepText text={step.text} />
         </span>
       )}
       <button
@@ -369,5 +372,25 @@ function PersonMenu({
         </button>
       ))}
     </div>
+  );
+}
+
+function StepText({ text }: { text: string }) {
+  return text.split(/(https?:\/\/[^\s<>()]+)/).map((part, i) =>
+    i % 2 === 1 ? (
+      <a
+        key={i}
+        href={part}
+        target="_blank"
+        rel="noreferrer"
+        title={part}
+        onClick={(e) => e.stopPropagation()}
+        className="font-medium text-ph-purple hover:underline"
+      >
+        {linkSource(part)} link
+      </a>
+    ) : (
+      part
+    ),
   );
 }

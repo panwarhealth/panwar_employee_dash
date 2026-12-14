@@ -12,7 +12,7 @@ import {
   type JbPerson,
 } from '@/api/jobBoard';
 import { errorText, useBoard, useJbMutation } from '@/hooks/useJobBoard';
-import { cardUrl, firstName, peopleById, whenLabel } from '@/lib/jobBoard';
+import { cardUrl, firstName, linkSource, peopleById, whenLabel } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
 import { Face } from './bits';
 import { CommentBox } from './CommentBox';
@@ -303,13 +303,4 @@ function CommentItem({
       </div>
     </div>
   );
-}
-
-function linkSource(url: string) {
-  try {
-    const host = new URL(url).hostname.replace(/^www\./, '');
-    return host.endsWith('sharepoint.com') ? 'SharePoint' : host;
-  } catch {
-    return 'Link';
-  }
 }

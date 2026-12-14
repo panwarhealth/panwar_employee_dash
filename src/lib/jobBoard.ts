@@ -140,3 +140,12 @@ export const daysWord = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 export const stepsWord = (n: number) => `${n} ${n === 1 ? 'step' : 'steps'}`;
 
 export const workingDaysWord = (n: number) => `${n} working ${n === 1 ? 'day' : 'days'}`;
+
+export function linkSource(url: string) {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    return host.endsWith('sharepoint.com') ? 'SharePoint' : host;
+  } catch {
+    return 'Link';
+  }
+}
