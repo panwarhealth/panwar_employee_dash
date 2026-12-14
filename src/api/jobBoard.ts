@@ -3,6 +3,9 @@ import { apiFetch } from './client';
 export const LOOK = { Colour: 0, Quiet: 1 } as const;
 export type JbLook = (typeof LOOK)[keyof typeof LOOK];
 
+export const NOTIFY = { Tag: 0, Step: 1, Move: 2, Due: 3, Follow: 4 } as const;
+export type JbNotifyKind = (typeof NOTIFY)[keyof typeof NOTIFY];
+
 export const FOLLOW_REASON = { InTheirList: 0, OnTheChecklist: 1, AddedByAdmin: 2 } as const;
 export type JbFollowReason = (typeof FOLLOW_REASON)[keyof typeof FOLLOW_REASON];
 
@@ -115,6 +118,32 @@ export interface JbShiftPrompt {
 export interface JbMovePrompt {
   listId: string;
   listName: string;
+}
+
+export interface JbBellItem {
+  id: string;
+  kind: JbNotifyKind;
+  cardId: string;
+  cardLabel: string;
+  client: JbClient | null;
+  actorId: string | null;
+  text: string;
+  commentId: string | null;
+  quote: string | null;
+  createdAt: string;
+  read: boolean;
+}
+
+export interface JbBell {
+  unreadMentions: number;
+  unreadAll: number;
+  items: JbBellItem[];
+}
+
+export interface JbNotifySetting {
+  kind: JbNotifyKind;
+  bell: boolean;
+  email: boolean;
 }
 
 export interface JbTemplateStep {
@@ -329,3 +358,11 @@ export const createTemplate = (body: JbTemplateWrite) => apiFetch<JbTemplate>('/
 export const updateTemplate = (id: string, body: JbTemplateWrite) =>
   apiFetch<JbTemplate>(`/jb/templates/${id}`, { method: 'PUT', body });
 export const deleteTemplate = (id: string) => apiFetch<void>(`/jb/templates/${id}`, { method: 'DELETE' });
+
+export const getBell = () => apiFetch<JbBell>('/jb/notifications');
+export const readAllNotifications = () => apiFetch<void>('/jb/notifications/read', { method: 'PUT' });
+export const readNotification = (id: string) => apiFetch<void>(`/jb/notifications/${id}/read`, { method: 'PUT' });
+export const getNotifySettings = () =>
+  apiFetch<{ settings: JbNotifySetting[] }>('/jb/me/notify-settings').then((r) => r.settings);
+export const saveNotifySettings = (settings: JbNotifySetting[]) =>
+  apiFetch<{ settings: JbNotifySetting[] }>('/jb/me/notify-settings', { method: 'PUT', body: { settings } }).then((r) => r.settings);

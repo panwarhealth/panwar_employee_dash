@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Search, Settings } from 'lucide-react';
+import { Bell, Search, Settings } from 'lucide-react';
 import { LOOK, type JbLook } from '@/api/jobBoard';
+import { useBell } from '@/hooks/useJobBoard';
 import { cn } from '@/lib/utils';
+import { BellDrawer } from './BellDrawer';
 
 export function BoardHeader({
   look,
@@ -112,6 +114,7 @@ export function BoardHeader({
             <span className="rounded-[4px] border border-[#e7e6eb] px-[5px] text-[11px]">Ctrl K</span>
           </label>
         )}
+        <BellButton dark={dark} />
         {isAdmin && <AdminMenu dark={dark} />}
       </div>
     </div>
@@ -128,10 +131,7 @@ function AdminMenu({ dark }: { dark: boolean }) {
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        className={cn(
-          'flex h-[38px] w-[38px] items-center justify-center rounded-full border',
-          dark ? 'border-white/60 text-white hover:bg-white/10' : 'border-[#e7e6eb] text-[#4a4b4d] hover:bg-black/5',
-        )}
+        className={roundButton(dark)}
       >
         <Settings className="h-4 w-4" />
       </button>
@@ -143,5 +143,30 @@ function AdminMenu({ dark }: { dark: boolean }) {
         </div>
       )}
     </div>
+  );
+}
+
+const roundButton = (dark: boolean) =>
+  cn(
+    'relative flex h-[38px] w-[38px] items-center justify-center rounded-full border',
+    dark ? 'border-white/60 text-white hover:bg-white/10' : 'border-[#e7e6eb] text-[#4a4b4d] hover:bg-black/5',
+  );
+
+function BellButton({ dark }: { dark: boolean }) {
+  const bell = useBell();
+  const [open, setOpen] = useState(false);
+  const unread = bell.data?.unreadAll ?? 0;
+  return (
+    <>
+      <button type="button" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onClick={() => setOpen(true)} className={roundButton(dark)}>
+        <Bell className="h-4 w-4" />
+        {unread > 0 && (
+          <span className="absolute -right-1 -top-1 min-w-[18px] rounded-full bg-[#ff8c50] px-1 text-center text-[11px] font-semibold leading-[18px] text-[#2f3030]">
+            {unread > 99 ? '99+' : unread}
+          </span>
+        )}
+      </button>
+      {open && <BellDrawer onClose={() => setOpen(false)} />}
+    </>
   );
 }

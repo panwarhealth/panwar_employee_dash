@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   findJobs,
+  getBell,
   getBoard,
   getCard,
   getClients,
   getFeed,
   getFinancials,
   getMe,
+  getNotifySettings,
   getTags,
   getTemplates,
   searchCards,
@@ -17,6 +19,8 @@ export const jbKeys = {
   all: ['jb'] as const,
   board: ['jb', 'board'] as const,
   me: ['jb', 'me'] as const,
+  bell: ['jb', 'bell'] as const,
+  notifySettings: ['jb', 'notify-settings'] as const,
   tags: ['jb', 'tags'] as const,
   templates: ['jb', 'templates'] as const,
   clients: ['jb', 'clients'] as const,
@@ -31,6 +35,10 @@ const noRetryOnClientError = (count: number, error: unknown) =>
   !(error instanceof ApiError && error.status < 500) && count < 2;
 
 export const useBoard = () => useQuery({ queryKey: jbKeys.board, queryFn: getBoard });
+
+export const useBell = () => useQuery({ queryKey: jbKeys.bell, queryFn: getBell, refetchInterval: 60_000 });
+
+export const useNotifySettings = () => useQuery({ queryKey: jbKeys.notifySettings, queryFn: getNotifySettings });
 
 export const useMeView = () => useQuery({ queryKey: jbKeys.me, queryFn: getMe });
 
