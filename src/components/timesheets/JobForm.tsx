@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { ts, type JobDetail } from '@/api/timesheets';
 import { errorText, useTsViewer } from '@/hooks/useTimesheets';
 import { fmtDec, JOB_COLOURS } from '@/lib/timesheets';
@@ -35,7 +36,10 @@ export function JobForm({
   const [isLeave, setIsLeave] = useState(src?.isLeave ?? false);
   const [color, setColor] = useState(src?.color ?? '');
   const colorLabels = useQuery({ queryKey: ['ts', 'color-labels'], queryFn: ts.colorLabels });
-  const [trello, setTrello] = useState(true);
+  const [createCard, setCreateCard] = useState(true);
+  const [quote, setQuote] = useState(job?.quoteNumber ?? '');
+  const [po, setPo] = useState(job?.poNumber ?? '');
+  const [invoice, setInvoice] = useState(job?.invoiceNumber ?? '');
   const [byTask, setByTask] = useState(src ? src.budget !== null : true);
   const [alertOn, setAlertOn] = useState(src ? src.alertPercent !== null : true);
   const [alertPercent, setAlertPercent] = useState(String(src?.alertPercent ?? DEFAULT_ALERT));
@@ -98,7 +102,10 @@ export function JobForm({
           personId,
           isManager: managers.has(personId),
         })),
-        createTrelloCard: !job && trello,
+        quoteNumber: quote.trim() || null,
+        poNumber: po.trim() || null,
+        invoiceNumber: invoice.trim() || null,
+        createCard: !job && createCard,
       };
       return job ? ts.updateJob(job.id, body) : ts.createJob(body);
     },
@@ -185,23 +192,27 @@ export function JobForm({
           </div>
         </div>
         <div className="nfr">
-          <label>Trello</label>
+          <label>Job board</label>
           {job ? (
-            job.trelloCardUrl ? (
+            job.cardId ? (
+              <Link to="/app/board" search={{ card: job.cardId }}>
+                {job.code} | {job.title}
+              </Link>
+            ) : job.trelloCardUrl ? (
               <a href={job.trelloCardUrl} target="_blank" rel="noreferrer">
-                {job.code} | {job.title} &#8599;
+                Trello card &#8599;
               </a>
             ) : (
-              <span className="hint">No Trello card</span>
+              <span className="hint">No card. Link this job from a card's Settings tab.</span>
             )
           ) : (
             <label className="ck2">
               <input
                 type="checkbox"
-                checked={trello}
-                onChange={(e) => setTrello(e.target.checked)}
+                checked={createCard}
+                onChange={(e) => setCreateCard(e.target.checked)}
               />{' '}
-              Create a Trello card in TO BE BRIEFED from the job card template
+              Create a card in To be briefed from the Job Card Template
             </label>
           )}
         </div>
@@ -227,6 +238,24 @@ export function JobForm({
             </select>
           </div>
         </div>
+        {(
+          [
+            ['Quote', quote, setQuote],
+            ['PO number', po, setPo],
+            ['Invoice', invoice, setInvoice],
+          ] as const
+        ).map(([label, value, set]) => (
+          <div className="nfr" key={label}>
+            <label>{label}</label>
+            <input
+              className="inp"
+              style={{ width: 200 }}
+              maxLength={60}
+              value={value}
+              onChange={(e) => set(e.target.value)}
+            />
+          </div>
+        ))}
         <div className="nfr">
           <label>Leave</label>
           <label className="ck2">

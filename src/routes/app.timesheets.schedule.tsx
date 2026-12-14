@@ -22,6 +22,7 @@ import {
   type Person,
   type JobRow,
   type ScheduleDay,
+  type ScheduleStep,
   type ScheduleWeek,
 } from '@/api/timesheets';
 import { errorText, useTsViewer } from '@/hooks/useTimesheets';
@@ -46,6 +47,7 @@ import { PersonModal } from '@/components/timesheets/PersonModals';
 import { ScheduleExportModal } from '@/components/timesheets/ScheduleExportModal';
 import { ActionsMenu } from '@/components/timesheets/ActionsMenu';
 import { CalendarFeedModal } from '@/components/timesheets/CalendarFeedModal';
+import { ScheduleSteps } from '@/components/timesheets/ScheduleSteps';
 
 const SCALES = {
   day: { label: 'Day', weeks: 3, step: 1 },
@@ -215,6 +217,7 @@ function SchedulePage() {
   const today = todayIso();
   const term = filter.trim().toLowerCase();
   const bookings = schedule.data?.bookings ?? [];
+  const steps = schedule.data?.steps ?? [];
   const rolesOf = (title: string | null) => (title ? title.split(', ') : []);
   const roles = [...new Set((schedule.data?.people ?? []).flatMap((p) => rolesOf(p.title)))].sort();
   const people = (schedule.data?.people ?? []).filter(
@@ -351,6 +354,9 @@ function SchedulePage() {
         </button>
       );
     });
+
+  const stepRow = (list: ScheduleStep[]) =>
+    list.length > 0 && <ScheduleSteps steps={list} start={start} days={DAYS} grid={grid} />;
 
   const dayAt = (e: ReactMouseEvent<HTMLElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -607,7 +613,9 @@ function SchedulePage() {
           people.map((p) => {
             const expanded = open.has(p.id);
             const mine = bookings.filter((b) => b.personId === p.id);
-            const jobRows = [...new Map(mine.map((b) => [b.jobId, b])).values()];
+            const mySteps = steps.filter((st) => st.personId === p.id);
+            const rowSources = [...mine, ...mySteps.map((st) => ({ ...st, isLeave: false }))];
+            const jobRows = [...new Map(rowSources.map((b) => [b.jobId, b])).values()];
             return (
               <Fragment key={p.id}>
                 <div className={expanded ? 'fc-row fc-p open' : 'fc-row fc-p'}>
@@ -633,34 +641,37 @@ function SchedulePage() {
                 {expanded && (
                   <>
                     {jobRows.map((j) => (
-                      <div key={j.jobId} className="fc-row fc-k">
-                        <div className="fc-l">
-                          <div>
-                            <small>{j.clientName}</small>
-                            <b title={jobLabel(j.jobCode, j.jobTitle)}>
-                              {jobLabel(j.jobCode, j.jobTitle)}
-                            </b>
+                      <Fragment key={j.jobId}>
+                        <div className="fc-row fc-k">
+                          <div className="fc-l">
+                            <div>
+                              <small>{j.clientName}</small>
+                              <b title={jobLabel(j.jobCode, j.jobTitle)}>
+                                {jobLabel(j.jobCode, j.jobTitle)}
+                              </b>
+                            </div>
+                            <i
+                              className="stripe"
+                              style={{
+                                background: j.isLeave
+                                  ? LEAVE_COLOUR
+                                  : jobBg(colorOf(j), j.clientName),
+                              }}
+                            />
                           </div>
-                          <i
-                            className="stripe"
-                            style={{
-                              background: j.isLeave
-                                ? LEAVE_COLOUR
-                                : jobBg(colorOf(j), j.clientName),
-                            }}
-                          />
+                          <div className="fc-t fc-grid" style={grid}>
+                            {daysOff(p.id)}
+                            {dayCells(p.id, {
+                              id: j.jobId,
+                              code: j.jobCode,
+                              title: j.jobTitle,
+                              clientName: j.clientName,
+                            })}
+                            {bars(mine.filter((b) => b.jobId === j.jobId))}
+                          </div>
                         </div>
-                        <div className="fc-t fc-grid" style={grid}>
-                          {daysOff(p.id)}
-                          {dayCells(p.id, {
-                            id: j.jobId,
-                            code: j.jobCode,
-                            title: j.jobTitle,
-                            clientName: j.clientName,
-                          })}
-                          {bars(mine.filter((b) => b.jobId === j.jobId))}
-                        </div>
-                      </div>
+                        {stepRow(mySteps.filter((st) => st.jobId === j.jobId))}
+                      </Fragment>
                     ))}
                     <div className="fc-row fc-k fc-act">
                       <div className="fc-l">
@@ -720,9 +731,11 @@ function SchedulePage() {
           jobs.map((j) => {
             const expanded = open.has(j.jobId);
             const mine = bookings.filter((b) => b.jobId === j.jobId);
+            const jobSteps = steps.filter((st) => st.jobId === j.jobId);
             const personIds = [
               ...new Set([
                 ...mine.map((b) => b.personId),
+                ...jobSteps.map((st) => st.personId),
                 ...(futureHours.data?.find((f) => f.jobId === j.jobId)?.personIds ?? []),
               ]),
             ];
@@ -785,23 +798,26 @@ function SchedulePage() {
                 {expanded && (
                   <>
                     {personIds.map((id) => (
-                      <div key={id} className="fc-row fc-k">
-                        <div className="fc-l">
-                          <div>
-                            <b>{personName(id)}</b>
+                      <Fragment key={id}>
+                        <div className="fc-row fc-k">
+                          <div className="fc-l">
+                            <div>
+                              <b>{personName(id)}</b>
+                            </div>
+                          </div>
+                          <div className="fc-t fc-grid" style={grid}>
+                            {daysOff(id)}
+                            {dayCells(id, {
+                              id: j.jobId,
+                              code: j.jobCode,
+                              title: j.jobTitle,
+                              clientName: j.clientName,
+                            })}
+                            {bars(mine.filter((b) => b.personId === id))}
                           </div>
                         </div>
-                        <div className="fc-t fc-grid" style={grid}>
-                          {daysOff(id)}
-                          {dayCells(id, {
-                            id: j.jobId,
-                            code: j.jobCode,
-                            title: j.jobTitle,
-                            clientName: j.clientName,
-                          })}
-                          {bars(mine.filter((b) => b.personId === id))}
-                        </div>
-                      </div>
+                        {stepRow(jobSteps.filter((st) => st.personId === id))}
+                      </Fragment>
                     ))}
                     <div className="fc-row fc-k fc-act">
                       <div className="fc-l">

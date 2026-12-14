@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { COURSE_EDITOR_ROLES, MAILER_ROLES } from '@/lib/roles';
+import { COURSE_EDITOR_ROLES, JOB_BOARD_ROLES, MAILER_ROLES } from '@/lib/roles';
 
 export interface AppDefinition {
   to: string;
@@ -118,6 +118,23 @@ export const APPS: readonly AppDefinition[] = [
           <circle cx="24" cy="25" r="15" />
           <path d="M24 17v8l6 4" />
           <path d="M19 6h10" />
+        </g>
+      </svg>
+    ),
+  },
+  {
+    to: '/app/board',
+    name: 'Job Board',
+    group: 'Team',
+    colour: '#702f8f',
+    roles: JOB_BOARD_ROLES,
+    glyph: (
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="6" y="8" width="36" height="32" rx="4" fill="none" stroke="currentColor" strokeWidth="4" />
+        <g fill="currentColor">
+          <rect x="12" y="14" width="7" height="16" rx="1.5" />
+          <rect x="21" y="14" width="7" height="10" rx="1.5" />
+          <rect x="30" y="14" width="7" height="20" rx="1.5" />
         </g>
       </svg>
     ),

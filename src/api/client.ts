@@ -11,7 +11,7 @@
 
 import { saveBlob } from '@/lib/utils';
 
-const BASE_URL =
+export const BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:7071/api';
 
 export class ApiError extends Error {
