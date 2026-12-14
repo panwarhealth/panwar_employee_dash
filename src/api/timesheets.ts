@@ -99,6 +99,10 @@ export interface JobDetail {
   everyone: boolean;
   alertPercent: number | null;
   trelloCardUrl: string | null;
+  quoteNumber: string | null;
+  poNumber: string | null;
+  invoiceNumber: string | null;
+  cardId: string | null;
   openedOn: string;
   spent: number;
   budget: number | null;
@@ -126,7 +130,10 @@ export interface JobBody {
   alertPercent: number | null;
   tasks: { taskId: string; budgetHours: number | null }[];
   people: { personId: string; isManager: boolean }[];
-  createTrelloCard: boolean;
+  quoteNumber: string | null;
+  poNumber: string | null;
+  invoiceNumber: string | null;
+  createCard: boolean;
 }
 
 export interface Client {
@@ -135,12 +142,16 @@ export interface Client {
   codePrefix: string | null;
   suppliesOwnCodes: boolean;
   nextCode: string | null;
+  color: string | null;
+  logoUrl: string | null;
 }
 
 export interface ClientBody {
   name: string;
   codePrefix: string | null;
   suppliesOwnCodes: boolean;
+  color: string | null;
+  logoUrl: string | null;
 }
 
 export interface Task {

@@ -17,6 +17,8 @@ export function ClientModal({
   const [name, setName] = useState(client?.name ?? '');
   const [prefix, setPrefix] = useState(client?.codePrefix ?? '');
   const [ownCodes, setOwnCodes] = useState(client?.suppliesOwnCodes ?? false);
+  const [color, setColor] = useState(client?.color ?? '');
+  const [logoUrl, setLogoUrl] = useState(client?.logoUrl ?? '');
 
   const save = useMutation({
     mutationFn: () => {
@@ -24,6 +26,8 @@ export function ClientModal({
         name,
         codePrefix: ownCodes ? null : prefix,
         suppliesOwnCodes: ownCodes,
+        color: color || null,
+        logoUrl: logoUrl.trim() || null,
       };
       return client ? ts.updateClient(client.id, body) : ts.createClient(body);
     },
@@ -56,6 +60,39 @@ export function ClientModal({
         <input type="checkbox" checked={ownCodes} onChange={(e) => setOwnCodes(e.target.checked)} />{' '}
         Client gives us their own job codes
       </label>
+      <div className="field" style={{ marginTop: 12 }}>
+        <label>Job board colour</label>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <input
+            type="color"
+            aria-label="Job board colour"
+            value={color || '#5f636a'}
+            onChange={(e) => setColor(e.target.value)}
+            style={{ width: 44, height: 32, padding: 0, border: 0, background: 'none' }}
+          />
+          <span style={{ fontSize: 13, color: '#6a6b6d' }}>{color || 'No colour set'}</span>
+          {color && (
+            <button type="button" className="link" onClick={() => setColor('')}>
+              Clear
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="field">
+        <label>Logo link</label>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <input
+            className="inp"
+            placeholder="https://"
+            value={logoUrl}
+            onChange={(e) => setLogoUrl(e.target.value)}
+            style={{ flex: 1 }}
+          />
+          {logoUrl.startsWith('https://') && (
+            <img src={logoUrl} alt="" style={{ width: 32, height: 32, objectFit: 'contain', borderRadius: 6 }} />
+          )}
+        </div>
+      </div>
       {save.error && <p className="err">{errorText(save.error)}</p>}
       <div className="mfoot">
         <button

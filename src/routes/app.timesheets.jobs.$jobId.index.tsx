@@ -72,10 +72,16 @@ function JobPage() {
           </h1>
         </div>
         <div className="weeknav">
-          {j.trelloCardUrl && (
-            <a className="btn" href={j.trelloCardUrl} target="_blank" rel="noreferrer">
-              Trello card &#8599;
-            </a>
+          {j.cardId ? (
+            <Link className="btn" to="/app/board" search={{ card: j.cardId }}>
+              Job board card
+            </Link>
+          ) : (
+            j.trelloCardUrl && (
+              <a className="btn" href={j.trelloCardUrl} target="_blank" rel="noreferrer">
+                Trello card &#8599;
+              </a>
+            )
           )}
           {admin && (
             <>
