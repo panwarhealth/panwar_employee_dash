@@ -94,7 +94,7 @@ export function BoardLists({
   return (
     <div
       onMouseDown={pan}
-      className="flex min-h-0 flex-1 items-start gap-[14px] overflow-x-auto px-7 pb-4"
+      className="flex min-h-0 flex-1 items-start gap-[14px] overflow-x-auto px-7 pb-8"
     >
       {board.lists.map((list, i) => {
         const shown = tilesInList(tiles, list.id);
