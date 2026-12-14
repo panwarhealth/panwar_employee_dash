@@ -1490,6 +1490,15 @@
 .ts .dayoff.leave {
   background: rgba(43, 44, 44, 0.16);
 }
+.ts .hm .ph-tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--purple);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+}
 .ts .fc-hrs {
   margin-left: auto;
   font-size: 13px;

@@ -168,6 +168,16 @@ export interface Person {
   dayHours: number[];
   capacityChanges: CapacityChange[];
   managedPersonIds: string[];
+  holidayState: HolidayState | null;
+}
+
+export type HolidayState = 'NSW' | 'VIC';
+
+export interface Holiday {
+  id: string;
+  date: string;
+  state: HolidayState;
+  name: string;
 }
 
 export type PersonBody = Omit<Person, 'id' | 'dayHours' | 'capacityChanges'>;
@@ -197,6 +207,7 @@ export interface ScheduleDay {
   capacity: number;
   booked: number;
   off: number;
+  holiday: string | null;
 }
 
 export interface SchedulePerson {
@@ -414,6 +425,11 @@ export const ts = {
   createTask: (body: Omit<Task, 'id'>) => apiFetch<Task>('/ts/tasks', { method: 'POST', body }),
   updateTask: (id: string, body: Omit<Task, 'id'>) =>
     apiFetch<Task>(`/ts/tasks/${id}`, { method: 'PUT', body }),
+
+  holidays: () => apiFetch<{ holidays: Holiday[] }>('/ts/holidays').then((r) => r.holidays),
+  createHoliday: (body: Omit<Holiday, 'id'>) =>
+    apiFetch<Holiday>('/ts/holidays', { method: 'POST', body }),
+  deleteHoliday: (id: string) => apiFetch<void>(`/ts/holidays/${id}`, { method: 'DELETE' }),
 
   people: () => apiFetch<{ people: Person[] }>('/ts/people').then((r) => r.people),
   createPerson: (body: PersonBody) => apiFetch<Person>('/ts/people', { method: 'POST', body }),

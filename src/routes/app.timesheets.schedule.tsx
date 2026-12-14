@@ -108,6 +108,15 @@ const heatOf = (percent: number | null) =>
 
 const hrs = (n: number) => Math.round(n * 100) / 100;
 
+const holidayNames = (days: ScheduleDay[]) =>
+  days
+    .filter((d) => d.holiday && d.off > 0)
+    .map(
+      (d) =>
+        `${fmtDate(d.date, { weekday: 'short', day: 'numeric', month: 'short' })} ${d.holiday}`,
+    )
+    .join('\n') || undefined;
+
 const dayPercent = (d: ScheduleDay) =>
   d.capacity - d.off > 0 ? Math.round((d.booked / (d.capacity - d.off)) * 100) : null;
 
@@ -376,14 +385,20 @@ function SchedulePage() {
     </div>
   );
 
-  const weekBlock = (w: ScheduleWeek, i: number) =>
+  const weekBlock = (w: ScheduleWeek, i: number, days: ScheduleDay[]) =>
     w.booked === 0 && w.off === 0 ? null : (
       <div
         key={w.start}
         className={`hm ${heatOf(w.percent)}`}
         style={{ left: pct(i * 7), width: pct(7) }}
+        title={holidayNames(days.slice(i * 7, i * 7 + 7))}
       >
-        <b>{w.percent === null ? '–' : `${w.percent}%`}</b>
+        <b>
+          {w.percent === null ? '–' : `${w.percent}%`}
+          {days.slice(i * 7, i * 7 + 7).some((d) => d.holiday && d.off > 0) && (
+            <span className="ph-tag">PH</span>
+          )}
+        </b>
         <small>
           {hrs(w.booked)} hrs{w.off > 0 ? ` + ${hrs(w.off)} off` : ''}
         </small>
@@ -396,9 +411,10 @@ function SchedulePage() {
         key={d.date}
         className={`hm ${heatOf(dayPercent(d))}`}
         style={{ left: pct(i), width: pct(1), padding: '7px 4px' }}
+        title={d.holiday ?? undefined}
       >
         <b>{hrs(d.booked)}h</b>
-        {d.off > 0 && <small>off</small>}
+        {d.off > 0 && <small>{d.holiday ? 'PH' : 'off'}</small>}
       </div>
     );
 
@@ -611,7 +627,7 @@ function SchedulePage() {
                     </button>
                   </div>
                   <div className="fc-t fc-grid" style={grid}>
-                    {daily ? p.days.map(dayBlock) : p.weeks.map(weekBlock)}
+                    {daily ? p.days.map(dayBlock) : p.weeks.map((w, i) => weekBlock(w, i, p.days))}
                   </div>
                 </div>
                 {expanded && (

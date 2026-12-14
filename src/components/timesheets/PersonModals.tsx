@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ts, type CapacityChange, type Person } from '@/api/timesheets';
+import { ts, type CapacityChange, type HolidayState, type Person } from '@/api/timesheets';
 import { errorText } from '@/hooks/useTimesheets';
 import { DAY_NAMES, fmtDate, parseHours, todayIso } from '@/lib/timesheets';
 import { TsModal } from './TsModal';
@@ -21,6 +21,7 @@ export function PersonModal({
   const [email, setEmail] = useState(person?.email ?? '');
   const [title, setTitle] = useState(person?.title ?? '');
   const [isContractor, setIsContractor] = useState(person?.isContractor ?? false);
+  const [holidayState, setHolidayState] = useState<HolidayState | ''>(person?.holidayState ?? '');
   const [manages, setManages] = useState(new Set(person?.managedPersonIds ?? []));
   const people = useQuery({ queryKey: ['ts', 'people'], queryFn: ts.people });
   const others = (people.data ?? []).filter(
@@ -38,6 +39,7 @@ export function PersonModal({
         isPlaceholder,
         archived: person?.archived ?? false,
         managedPersonIds: [...manages],
+        holidayState: holidayState || null,
       };
       return person ? ts.updatePerson(person.id, body) : ts.createPerson(body);
     },
@@ -89,6 +91,20 @@ export function PersonModal({
             />{' '}
             Contractor
           </label>
+          <div className="field" style={{ marginTop: 16 }}>
+            <label>
+              Public holidays <span>shown as time off on the schedule</span>
+            </label>
+            <select
+              className="sel"
+              value={holidayState}
+              onChange={(e) => setHolidayState(e.target.value as HolidayState | '')}
+            >
+              <option value="">None</option>
+              <option value="NSW">NSW</option>
+              <option value="VIC">VIC</option>
+            </select>
+          </div>
           <div className="field" style={{ marginTop: 16 }}>
             <label>
               Manages <span>a Manager can see and edit these people's time</span>

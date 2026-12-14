@@ -39,6 +39,7 @@ const TABS: { to: string; label: string; exact: boolean; min: TsLevel[] }[] = [
     exact: false,
     min: ['Manager', 'Admin'],
   },
+  { to: '/app/timesheets/holidays', label: 'Holidays', exact: false, min: ['Admin'] },
   {
     to: '/app/timesheets/reports',
     label: 'Reports',
