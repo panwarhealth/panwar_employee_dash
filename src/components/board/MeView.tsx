@@ -6,6 +6,7 @@ import { addDays, todayIso } from '@/lib/timesheets';
 import { clientColour, clientName, dayDate, peopleById, shortDate } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
 import { CardTile } from './CardTile';
+import { StepText } from './bits';
 import { StepPrompt, type PendingPrompt } from './StepPrompt';
 
 type Group = 'late' | 'today' | 'tomorrow' | 'week';
@@ -90,7 +91,9 @@ export function MeView({ board, look, onOpen }: { board: JbBoard; look: JbLook; 
                       className="h-5 w-5 shrink-0 cursor-pointer accent-ph-purple"
                     />
                     <button type="button" onClick={() => onOpen(s.cardId)} className="min-w-0 flex-1 text-left">
-                      <span className="block text-sm text-[#1f2020]">{s.text}</span>
+                      <span className="block text-sm text-[#1f2020] [overflow-wrap:anywhere]">
+                        <StepText text={s.text} linked={false} />
+                      </span>
                       <span className="flex items-center gap-1.5 text-xs text-[#6a6b6d]">
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: clientColour(s.client) }} />
                         {[s.code, s.client ? clientName(s.client) : s.cardTitle].filter(Boolean).join(' · ')}

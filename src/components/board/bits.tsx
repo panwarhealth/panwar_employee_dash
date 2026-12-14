@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Lock, Search, X } from 'lucide-react';
 import type { JbClient, JbPerson } from '@/api/jobBoard';
-import { clientColour, clientLogo, initials, personColour } from '@/lib/jobBoard';
+import { clientColour, clientLogo, initials, linkSource, personColour } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
 
 export function Face({ person, size = 22 }: { person: JbPerson | undefined; size?: number }) {
@@ -224,4 +224,28 @@ export function PersonRow({
 export function ErrorLine({ error }: { error: string | null }) {
   if (!error) return null;
   return <p className="mt-2 text-[13px] text-[#a32117]">{error}</p>;
+}
+
+export function StepText({ text, linked = true }: { text: string; linked?: boolean }) {
+  return text.split(/(https?:\/\/[^\s<>()]+)/).map((part, i) =>
+    i % 2 === 0 ? (
+      part
+    ) : linked ? (
+      <a
+        key={i}
+        href={part}
+        target="_blank"
+        rel="noreferrer"
+        title={part}
+        onClick={(e) => e.stopPropagation()}
+        className="font-medium text-ph-purple hover:underline"
+      >
+        {linkSource(part)} link
+      </a>
+    ) : (
+      <span key={i} className="font-medium text-ph-purple">
+        {linkSource(part)} link
+      </span>
+    ),
+  );
 }

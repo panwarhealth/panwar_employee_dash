@@ -14,9 +14,9 @@ import {
 } from '@/api/jobBoard';
 import { errorText, useBoard, useJbMutation } from '@/hooks/useJobBoard';
 import { todayIso } from '@/lib/timesheets';
-import { firstName, linkSource, peopleById, pickable, shortDate } from '@/lib/jobBoard';
+import { firstName, peopleById, pickable, shortDate } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
-import { Face, GhostButton } from './bits';
+import { Face, GhostButton, StepText } from './bits';
 import { StepPrompt, type PendingPrompt } from './StepPrompt';
 import { AddFromTemplateDialog, SaveTemplateDialog } from './TemplateDialogs';
 
@@ -372,25 +372,5 @@ function PersonMenu({
         </button>
       ))}
     </div>
-  );
-}
-
-function StepText({ text }: { text: string }) {
-  return text.split(/(https?:\/\/[^\s<>()]+)/).map((part, i) =>
-    i % 2 === 1 ? (
-      <a
-        key={i}
-        href={part}
-        target="_blank"
-        rel="noreferrer"
-        title={part}
-        onClick={(e) => e.stopPropagation()}
-        className="font-medium text-ph-purple hover:underline"
-      >
-        {linkSource(part)} link
-      </a>
-    ) : (
-      part
-    ),
   );
 }
