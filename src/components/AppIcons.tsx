@@ -125,7 +125,7 @@ export const APPS: readonly AppDefinition[] = [
   {
     to: '/app/board',
     name: 'Job Board',
-    group: 'Team',
+    group: 'Under construction',
     colour: '#702f8f',
     roles: JOB_BOARD_ROLES,
     glyph: (

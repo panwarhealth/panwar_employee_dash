@@ -3,7 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { appsForRoles } from '@/components/AppIcons';
 import { ChristmasScene } from '@/components/ChristmasScene';
 
-const GROUP_ORDER = ['Team', 'Create', 'Track'];
+const GROUP_ORDER = ['Team', 'Create', 'Track', 'Under construction'];
 
 export const Route = createFileRoute('/app/')({
   component: HomePage,
