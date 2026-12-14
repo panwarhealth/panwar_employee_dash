@@ -3,6 +3,7 @@ import {
   findJobs,
   getBell,
   getActivity,
+  getAdminLists,
   getBoard,
   getCalendar,
   getCalendarFeed,
@@ -24,6 +25,7 @@ export const jbKeys = {
   board: ['jb', 'board'] as const,
   me: ['jb', 'me'] as const,
   bell: ['jb', 'bell'] as const,
+  adminLists: ['jb', 'admin-lists'] as const,
   activity: (query: JbLogQuery) => ['jb', 'activity', query] as const,
   calendar: (from: string, to: string, people: string[]) => ['jb', 'calendar', from, to, people.join(',')] as const,
   calendarFeed: ['jb', 'calendar-feed'] as const,
@@ -59,6 +61,8 @@ export const useActivity = (query: JbLogQuery) =>
     getNextPageParam: (last) => last.next,
     placeholderData: keepPreviousData,
   });
+
+export const useAdminLists = (enabled: boolean) => useQuery({ queryKey: jbKeys.adminLists, queryFn: getAdminLists, enabled });
 
 export const useNotifySettings = () => useQuery({ queryKey: jbKeys.notifySettings, queryFn: getNotifySettings });
 

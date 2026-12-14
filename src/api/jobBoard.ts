@@ -153,6 +153,21 @@ export interface JbLogQuery {
   q?: string;
 }
 
+export interface JbAdminList {
+  id: string;
+  name: string;
+  personId: string | null;
+  personName: string | null;
+  sortOrder: number;
+  archived: boolean;
+  cards: number;
+}
+
+export interface JbListWrite {
+  name: string;
+  personId: string | null;
+}
+
 export interface JbBellItem {
   id: string;
   kind: JbNotifyKind;
@@ -416,3 +431,10 @@ export const getActivity = (query: JbLogQuery, cursor: string | null) => {
   if (cursor) q.set('cursor', cursor);
   return apiFetch<{ rows: JbLogRow[]; next: string | null }>(`/jb/admin/activity?${q}`);
 };
+
+export const getAdminLists = () => apiFetch<{ lists: JbAdminList[] }>('/jb/admin/lists').then((r) => r.lists);
+export const createList = (data: JbListWrite) => apiFetch<JbAdminList>('/jb/admin/lists', { method: 'POST', body: data });
+export const updateList = (id: string, data: JbListWrite) => apiFetch<JbAdminList>(`/jb/admin/lists/${id}`, { method: 'PUT', body: data });
+export const setListArchived = (id: string, archived: boolean) =>
+  apiFetch<void>(`/jb/admin/lists/${id}/archived`, { method: 'PUT', body: { archived } });
+export const reorderLists = (ids: string[]) => apiFetch<void>('/jb/admin/lists/order', { method: 'PUT', body: { ids } });

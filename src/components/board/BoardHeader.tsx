@@ -157,6 +157,9 @@ function AdminMenu({ dark }: { dark: boolean }) {
           <Link to="/app/board/templates" onMouseDown={(e) => e.preventDefault()} className="block px-3.5 py-2 hover:bg-[#f7f3fa]">
             Templates
           </Link>
+          <Link to="/app/board/settings" onMouseDown={(e) => e.preventDefault()} className="block px-3.5 py-2 hover:bg-[#f7f3fa]">
+            Board settings
+          </Link>
         </div>
       )}
     </div>
