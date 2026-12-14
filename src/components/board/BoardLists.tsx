@@ -1,4 +1,4 @@
-import { useState, type DragEvent } from 'react';
+import { useState, type DragEvent, type MouseEvent } from 'react';
 import { Plus, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { LOOK, createCard, moveCard, type JbBoard, type JbList, type JbLook, type JbTile } from '@/api/jobBoard';
@@ -73,8 +73,29 @@ export function BoardLists({
     if (next.listId !== drop?.listId || next.index !== drop.index) setDrop(next);
   };
 
+  const pan = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('[data-nopan], button, a, input, textarea')) return;
+    e.preventDefault();
+    const el = e.currentTarget;
+    const startX = e.clientX;
+    const startLeft = el.scrollLeft;
+    const onMove = (m: globalThis.MouseEvent) => {
+      el.scrollLeft = startLeft - (m.clientX - startX);
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
+
   return (
-    <div className="flex items-start gap-[14px] overflow-x-auto px-7 pb-10">
+    <div
+      onMouseDown={pan}
+      className="flex min-h-0 flex-1 items-start gap-[14px] overflow-x-auto px-7 pb-4"
+    >
       {board.lists.map((list, i) => {
         const shown = tilesInList(tiles, list.id);
         if (search && shown.length === 0) return null;
@@ -98,7 +119,7 @@ export function BoardLists({
               finishDrop();
             }}
             className={cn(
-              'box-border flex w-[290px] flex-none flex-col gap-2',
+              'box-border flex max-h-full w-[290px] flex-none flex-col gap-2',
               quiet ? 'rounded-[8px] bg-[#efeff1] p-2' : 'rounded-[10px] p-2.5',
             )}
             style={quiet ? undefined : { background: `${colour}17` }}
@@ -112,43 +133,46 @@ export function BoardLists({
               colour={colour}
               onAdd={search ? undefined : () => setComposing(list.id)}
             />
-            {shown.map((tile) => {
-              const isOriginal = tile.listId === list.id && tile.id !== dragId;
-              if (isOriginal) originalIndex += 1;
-              return (
-                <div
-                  key={`${tile.id}-${list.id}`}
-                  className={cn(tile.id === dragId && 'opacity-40')}
-                  onDragEnd={() => {
-                    setDragId(null);
-                    setDrop(null);
-                  }}
-                >
-                  {isOriginal && dropIndex === originalIndex && <DropLine />}
-                  <CardTile
-                    tile={tile}
-                    look={look}
-                    inList={list.id}
-                    lists={lists}
-                    people={people}
-                    tags={search ? tile.tags : undefined}
-                    highlight={search?.isTag ? search.text : undefined}
-                    onOpen={() => onOpen(tile.id)}
-                    onDragStart={
-                      search
-                        ? undefined
-                        : (e) => {
-                            e.dataTransfer.effectAllowed = 'move';
-                            e.dataTransfer.setData('text/plain', tile.id);
-                            setDragId(tile.id);
-                          }
-                    }
-                    onDragOver={(e) => overTile(e, list, tile)}
-                  />
-                </div>
-              );
-            })}
-            {dropIndex !== null && dropIndex > originalIndex && <DropLine />}
+            <div className="-mx-1 flex min-h-0 flex-col gap-2 overflow-y-auto px-1">
+              {shown.map((tile) => {
+                const isOriginal = tile.listId === list.id && tile.id !== dragId;
+                if (isOriginal) originalIndex += 1;
+                return (
+                  <div
+                    data-nopan
+                    key={`${tile.id}-${list.id}`}
+                    className={cn(tile.id === dragId && 'opacity-40')}
+                    onDragEnd={() => {
+                      setDragId(null);
+                      setDrop(null);
+                    }}
+                  >
+                    {isOriginal && dropIndex === originalIndex && <DropLine />}
+                    <CardTile
+                      tile={tile}
+                      look={look}
+                      inList={list.id}
+                      lists={lists}
+                      people={people}
+                      tags={search ? tile.tags : undefined}
+                      highlight={search?.isTag ? search.text : undefined}
+                      onOpen={() => onOpen(tile.id)}
+                      onDragStart={
+                        search
+                          ? undefined
+                          : (e) => {
+                              e.dataTransfer.effectAllowed = 'move';
+                              e.dataTransfer.setData('text/plain', tile.id);
+                              setDragId(tile.id);
+                            }
+                      }
+                      onDragOver={(e) => overTile(e, list, tile)}
+                    />
+                  </div>
+                );
+              })}
+              {dropIndex !== null && dropIndex > originalIndex && <DropLine />}
+            </div>
             {!search && (
               <Composer
                 listId={list.id}

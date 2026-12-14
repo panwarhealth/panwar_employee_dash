@@ -68,7 +68,7 @@ function BoardPage() {
   const found = results.data ?? [];
 
   return (
-    <div className={`-m-4 min-h-[calc(100%+2rem)] text-sm text-[#454646] md:-m-6 md:min-h-[calc(100%+3rem)] ${quiet ? 'bg-[#f7f7f8]' : 'bg-[#f4f3f7]'}`}>
+    <div className={`-m-4 flex h-[calc(100%+2rem)] flex-col text-sm text-[#454646] md:-m-6 md:h-[calc(100%+3rem)] ${quiet ? 'bg-[#f7f7f8]' : 'bg-[#f4f3f7]'}`}>
       <BoardHeader
         look={look}
         onLook={changeLook}
@@ -112,7 +112,9 @@ function BoardPage() {
       )}
       {data &&
         (search.view === 'me' && !q ? (
-          <MeView board={data} look={look} onOpen={openCard} />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <MeView board={data} look={look} onOpen={openCard} />
+          </div>
         ) : (
           <BoardLists
             board={data}
