@@ -117,6 +117,24 @@ export interface JbMovePrompt {
   listName: string;
 }
 
+export interface JbTemplateStep {
+  id: string;
+  text: string;
+  gapDays: number;
+}
+
+export interface JbTemplate {
+  id: string;
+  name: string;
+  savedBy: string | null;
+  steps: JbTemplateStep[];
+}
+
+export interface JbTemplateWrite {
+  name: string;
+  steps: { text: string; gapDays: number }[];
+}
+
 export interface JbStepResult {
   steps: JbStep[];
   shift: JbShiftPrompt | null;
@@ -301,3 +319,13 @@ export const removeLink = (cardId: string, linkId: string) =>
 export const getFinancials = (cardId: string) => apiFetch<JbFinancials>(`${card(cardId)}/financials`);
 export const getFolder = (cardId: string, path?: string) =>
   apiFetch<JbFolder>(`${card(cardId)}/folder${path ? `?path=${encodeURIComponent(path)}` : ''}`);
+
+export const getTemplates = () => apiFetch<{ templates: JbTemplate[] }>('/jb/templates').then((r) => r.templates);
+export const saveTemplateFromCard = (cardId: string, name: string) =>
+  apiFetch<JbTemplate>(`${card(cardId)}/save-template`, { method: 'POST', body: { name } });
+export const applyTemplate = (cardId: string, templateId: string, startDate: string) =>
+  apiFetch<JbStepResult>(`${card(cardId)}/apply-template`, { method: 'POST', body: { templateId, startDate } });
+export const createTemplate = (body: JbTemplateWrite) => apiFetch<JbTemplate>('/jb/templates', { method: 'POST', body });
+export const updateTemplate = (id: string, body: JbTemplateWrite) =>
+  apiFetch<JbTemplate>(`/jb/templates/${id}`, { method: 'PUT', body });
+export const deleteTemplate = (id: string) => apiFetch<void>(`/jb/templates/${id}`, { method: 'DELETE' });

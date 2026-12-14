@@ -90,3 +90,45 @@ export const peopleById = (people: JbPerson[]) => new Map(people.map((p) => [p.i
 
 export const pickable = (people: JbPerson[]) =>
   people.filter((p) => p.hasAccess || p.isContractor).sort((a, b) => a.name.localeCompare(b.name));
+
+const isWorkday = (iso: string) => {
+  const day = fromIso(iso).getDay();
+  return day !== 0 && day !== 6;
+};
+
+export const addWorkdays = (iso: string, days: number) => {
+  let date = iso;
+  for (let left = days; left > 0; ) {
+    date = addDays(date, 1);
+    if (isWorkday(date)) left--;
+  }
+  return date;
+};
+
+export const workdaysBetween = (from: string, to: string) => {
+  let count = 0;
+  for (let d = addDays(from, 1); d <= to; d = addDays(d, 1)) if (isWorkday(d)) count++;
+  return count;
+};
+
+export const templateDates = (start: string, gaps: number[]) => {
+  const dates: string[] = [];
+  for (const gap of gaps)
+    dates.push(dates.length === 0 ? (isWorkday(start) ? start : addWorkdays(start, 1)) : addWorkdays(dates[dates.length - 1]!, gap));
+  return dates;
+};
+
+export const stepGaps = (steps: { dueDate: string | null }[]) => {
+  let previous: string | null = null;
+  return steps.map((step) => {
+    const gap = previous && step.dueDate ? Math.max(0, workdaysBetween(previous, step.dueDate)) : 0;
+    previous = step.dueDate ?? previous;
+    return gap;
+  });
+};
+
+export const daysWord = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
+
+export const stepsWord = (n: number) => `${n} ${n === 1 ? 'step' : 'steps'}`;
+
+export const workingDaysWord = (n: number) => `${n} working ${n === 1 ? 'day' : 'days'}`;

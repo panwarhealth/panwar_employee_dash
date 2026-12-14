@@ -8,6 +8,7 @@ import {
   getFinancials,
   getMe,
   getTags,
+  getTemplates,
   searchCards,
 } from '@/api/jobBoard';
 import { ApiError } from '@/api/client';
@@ -17,6 +18,7 @@ export const jbKeys = {
   board: ['jb', 'board'] as const,
   me: ['jb', 'me'] as const,
   tags: ['jb', 'tags'] as const,
+  templates: ['jb', 'templates'] as const,
   clients: ['jb', 'clients'] as const,
   search: (q: string) => ['jb', 'search', q] as const,
   jobs: (q: string) => ['jb', 'jobs', q] as const,
@@ -31,6 +33,8 @@ const noRetryOnClientError = (count: number, error: unknown) =>
 export const useBoard = () => useQuery({ queryKey: jbKeys.board, queryFn: getBoard });
 
 export const useMeView = () => useQuery({ queryKey: jbKeys.me, queryFn: getMe });
+
+export const useTemplates = () => useQuery({ queryKey: jbKeys.templates, queryFn: getTemplates });
 
 export const useTags = () => useQuery({ queryKey: jbKeys.tags, queryFn: getTags });
 

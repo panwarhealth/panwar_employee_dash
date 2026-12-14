@@ -79,6 +79,7 @@ function BoardPage() {
         }}
         searchText={searchText}
         onSearchText={setSearchText}
+        isAdmin={data?.isAdmin ?? false}
       />
       {board.isError && (
         <p className="px-7 text-sm text-[#a32117]">

@@ -16,8 +16,9 @@ import { errorText, useBoard, useJbMutation } from '@/hooks/useJobBoard';
 import { todayIso } from '@/lib/timesheets';
 import { firstName, peopleById, pickable, shortDate } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
-import { Face } from './bits';
+import { Face, GhostButton } from './bits';
 import { StepPrompt, type PendingPrompt } from './StepPrompt';
+import { AddFromTemplateDialog, SaveTemplateDialog } from './TemplateDialogs';
 
 const VISIBLE = 12;
 
@@ -31,6 +32,7 @@ export function ChecklistTab({ card }: { card: JbCard }) {
   const [newText, setNewText] = useState('');
   const [prompt, setPrompt] = useState<PendingPrompt | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<'add' | 'save' | null>(null);
 
   const afterChange = (ticked: boolean) => (r: JbStepResult) => {
     if (r.shift || r.move) setPrompt({ cardId: card.id, result: r, ticked });
@@ -82,6 +84,9 @@ export function ChecklistTab({ card }: { card: JbCard }) {
             Synced with Justin
           </span>
         )}
+        <GhostButton className="ml-auto" onClick={() => setDialog('add')}>
+          Add from template
+        </GhostButton>
       </div>
       <div className="mb-2 h-1.5 flex-none overflow-hidden rounded-full bg-[#ecebf0]">
         <i className="block h-full bg-ph-purple" style={{ width: `${pct}%` }} />
@@ -149,10 +154,17 @@ export function ChecklistTab({ card }: { card: JbCard }) {
           <button type="button" onClick={() => setAdding(true)}>
             + Add a step
           </button>
+          {steps.length > 0 && (
+            <button type="button" onClick={() => setDialog('save')}>
+              Save as a template
+            </button>
+          )}
         </div>
         {error && <p className="mt-2 px-1.5 text-[13px] text-[#a32117]">{errorText(error)}</p>}
       </div>
       {prompt && <StepPrompt prompt={prompt} onClose={() => setPrompt(null)} />}
+      {dialog === 'add' && <AddFromTemplateDialog cardId={card.id} onClose={() => setDialog(null)} />}
+      {dialog === 'save' && <SaveTemplateDialog cardId={card.id} steps={steps} onClose={() => setDialog(null)} />}
     </section>
   );
 }

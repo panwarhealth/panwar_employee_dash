@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { Search } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { Search, Settings } from 'lucide-react';
 import { LOOK, type JbLook } from '@/api/jobBoard';
 import { cn } from '@/lib/utils';
 
@@ -10,13 +11,15 @@ export function BoardHeader({
   onMe,
   searchText,
   onSearchText,
+  isAdmin,
 }: {
   look: JbLook;
-  onLook: (look: JbLook) => void;
+  onLook?: (look: JbLook) => void;
   me: boolean;
   onMe: (me: boolean) => void;
   searchText: string;
   onSearchText: (text: string) => void;
+  isAdmin: boolean;
 }) {
   const dark = look === LOOK.Colour;
   const input = useRef<HTMLInputElement>(null);
@@ -74,11 +77,13 @@ export function BoardHeader({
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className={group}>
-          <span className={cn('px-2 text-xs font-medium', dark ? 'text-white/85' : 'text-[#6a6b6d]')}>Look</span>
-          {pill('Colour', look === LOOK.Colour, () => onLook(LOOK.Colour), false)}
-          {pill('Quiet', look === LOOK.Quiet, () => onLook(LOOK.Quiet), false)}
-        </span>
+        {onLook && (
+          <span className={group}>
+            <span className={cn('px-2 text-xs font-medium', dark ? 'text-white/85' : 'text-[#6a6b6d]')}>Look</span>
+            {pill('Colour', look === LOOK.Colour, () => onLook(LOOK.Colour), false)}
+            {pill('Quiet', look === LOOK.Quiet, () => onLook(LOOK.Quiet), false)}
+          </span>
+        )}
         {dark ? (
           <input
             ref={input}
@@ -107,7 +112,36 @@ export function BoardHeader({
             <span className="rounded-[4px] border border-[#e7e6eb] px-[5px] text-[11px]">Ctrl K</span>
           </label>
         )}
+        {isAdmin && <AdminMenu dark={dark} />}
       </div>
+    </div>
+  );
+}
+
+function AdminMenu({ dark }: { dark: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        aria-label="Board admin"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        className={cn(
+          'flex h-[38px] w-[38px] items-center justify-center rounded-full border',
+          dark ? 'border-white/60 text-white hover:bg-white/10' : 'border-[#e7e6eb] text-[#4a4b4d] hover:bg-black/5',
+        )}
+      >
+        <Settings className="h-4 w-4" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full z-30 mt-1.5 w-48 overflow-hidden rounded-[10px] border border-[#e7e6eb] bg-white py-1 text-sm text-[#1f2020] shadow-lg">
+          <Link to="/app/board/templates" onMouseDown={(e) => e.preventDefault()} className="block px-3.5 py-2 hover:bg-[#f7f3fa]">
+            Templates
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
