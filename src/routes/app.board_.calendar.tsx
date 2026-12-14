@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { ChevronDown, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
-import { LOOK, type JbCalendarStep, type JbPerson } from '@/api/jobBoard';
+import { type JbCalendarStep, type JbPerson } from '@/api/jobBoard';
 import { errorText, useBoard, useCalendar, useCalendarFeed } from '@/hooks/useJobBoard';
-import { BoardHeader } from '@/components/board/BoardHeader';
+import { BoardSubPage } from '@/components/board/BoardSubPage';
 import { Face } from '@/components/board/bits';
 import { clientColour, peopleById, pickable } from '@/lib/jobBoard';
 import { addDays, fromIso, todayIso, weekStart } from '@/lib/timesheets';
@@ -64,110 +64,100 @@ function CalendarPage() {
   );
 
   return (
-    <div className="-m-4 min-h-[calc(100%+2rem)] bg-[#f4f3f7] text-sm text-[#454646] md:-m-6 md:min-h-[calc(100%+3rem)]">
-      <BoardHeader
-        look={LOOK.Colour}
-        me={false}
-        onMe={(me) => void navigate({ to: '/app/board', search: me ? { view: 'me' } : {} })}
-        searchText=""
-        onSearchText={(q) => void navigate({ to: '/app/board', search: { q } })}
-        isAdmin={board.data?.isAdmin ?? false}
-      />
-      <div className="px-7 pb-10">
-        <div className="relative mb-4 flex flex-wrap items-center gap-2.5">
-          <h1 className="text-xl font-semibold text-[#1f2020]">Calendar</h1>
-          <span className="ml-2 flex gap-1">
-            <button type="button" aria-label="Previous" onClick={() => setStart(addDays(start, -WEEKS * 7))} className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e7e6eb] bg-white hover:bg-[#faf9fb]">
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button type="button" aria-label="Next" onClick={() => setStart(addDays(start, WEEKS * 7))} className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e7e6eb] bg-white hover:bg-[#faf9fb]">
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </span>
-          <button type="button" onClick={() => setStart(weekStart(today))} className="h-8 rounded-full border border-[#e7e6eb] bg-white px-3.5 text-[13px] hover:bg-[#faf9fb]">
-            Today
+    <BoardSubPage>
+      <div className="relative mb-4 flex flex-wrap items-center gap-2.5">
+        <h1 className="text-xl font-semibold text-[#1f2020]">Calendar</h1>
+        <span className="ml-2 flex gap-1">
+          <button type="button" aria-label="Previous" onClick={() => setStart(addDays(start, -WEEKS * 7))} className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e7e6eb] bg-white hover:bg-[#faf9fb]">
+            <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="text-[15px] text-[#4a4b4d]">{rangeLabel(start, weeks[WEEKS - 1]![days - 1]!)}</span>
-          <span className="flex-1" />
-          <div className="flex items-center gap-0.5 rounded-full border border-[#e7e6eb] bg-white p-[3px]">
-            {modeButton(
-              'me',
-              <>
-                <Face person={meId ? byId.get(meId) : undefined} />
-                Only me
-              </>,
-              () => {
-                setMode({ kind: 'me' });
-                setPicking(false);
-              },
-            )}
-            {modeButton('all', 'Everyone', () => {
-              setMode({ kind: 'all' });
+          <button type="button" aria-label="Next" onClick={() => setStart(addDays(start, WEEKS * 7))} className="flex h-8 w-8 items-center justify-center rounded-full border border-[#e7e6eb] bg-white hover:bg-[#faf9fb]">
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </span>
+        <button type="button" onClick={() => setStart(weekStart(today))} className="h-8 rounded-full border border-[#e7e6eb] bg-white px-3.5 text-[13px] hover:bg-[#faf9fb]">
+          Today
+        </button>
+        <span className="text-[15px] text-[#4a4b4d]">{rangeLabel(start, weeks[WEEKS - 1]![days - 1]!)}</span>
+        <span className="flex-1" />
+        <div className="flex items-center gap-0.5 rounded-full border border-[#e7e6eb] bg-white p-[3px]">
+          {modeButton(
+            'me',
+            <>
+              <Face person={meId ? byId.get(meId) : undefined} />
+              Only me
+            </>,
+            () => {
+              setMode({ kind: 'me' });
               setPicking(false);
-            })}
-            {modeButton(
-              'pick',
-              <>
-                {mode.kind === 'pick' ? `${ids.length} ${ids.length === 1 ? 'person' : 'people'}` : 'Choose people'}
-                <ChevronDown className="h-3 w-3" />
-              </>,
-              () => {
-                if (mode.kind !== 'pick') setMode({ kind: 'pick', ids: mode.kind === 'me' && meId ? [meId] : pickable(people).map((p) => p.id) });
-                setPicking((p) => !p);
-                setExporting(false);
-              },
-            )}
-          </div>
-          {picking && mode.kind === 'pick' && (
-            <PeoplePicker people={pickable(people)} ids={mode.ids} onChange={(next) => setMode({ kind: 'pick', ids: next })} onClose={() => setPicking(false)} />
+            },
           )}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setExporting((e) => !e);
-                setPicking(false);
-              }}
-              className="flex h-9 items-center gap-1.5 rounded-full border border-[#e7e6eb] bg-white px-4 text-[13px] font-medium hover:bg-[#faf9fb]"
-            >
-              <Clock className="h-3.5 w-3.5" />
-              Export to Outlook
-            </button>
-            {exporting && <OutlookPop onClose={() => setExporting(false)} />}
-          </div>
+          {modeButton('all', 'Everyone', () => {
+            setMode({ kind: 'all' });
+            setPicking(false);
+          })}
+          {modeButton(
+            'pick',
+            <>
+              {mode.kind === 'pick' ? `${ids.length} ${ids.length === 1 ? 'person' : 'people'}` : 'Choose people'}
+              <ChevronDown className="h-3 w-3" />
+            </>,
+            () => {
+              if (mode.kind !== 'pick') setMode({ kind: 'pick', ids: mode.kind === 'me' && meId ? [meId] : pickable(people).map((p) => p.id) });
+              setPicking((p) => !p);
+              setExporting(false);
+            },
+          )}
         </div>
-        {calendar.error && <p className="mb-3 text-[#a32117]">{errorText(calendar.error)}</p>}
-        <div className="overflow-hidden rounded-[12px] border border-[#e7e6eb] bg-white">
-          <div className="grid border-b border-[#e7e6eb]" style={{ gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` }}>
-            {DAY_NAMES.slice(0, days).map((d) => (
-              <div key={d} className="border-l border-[#e7e6eb] px-2.5 py-2.5 text-xs text-[#4a4b4d] first:border-l-0">
-                {d}
-              </div>
-            ))}
-          </div>
-          {weeks.map((week) => (
-            <div key={week[0]} className="grid border-b border-[#e7e6eb] last:border-b-0" style={{ gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` }}>
-              {week.map((day) => {
-                const date = fromIso(day);
-                const isToday = day === today;
-                return (
-                  <div key={day} className={cn('flex min-h-[148px] flex-col gap-1.5 border-l border-[#e7e6eb] p-2 first:border-l-0', isToday && 'bg-[#faf6fc]')}>
-                    <span className={cn('px-0.5 text-[13px]', isToday ? 'font-semibold text-ph-purple' : 'text-[#4a4b4d]')}>
-                      {date.getDate() === 1 ? `1 ${MONTHS[date.getMonth()]!.slice(0, 3)}` : date.getDate()}
-                    </span>
-                    {steps
-                      .filter((s) => s.dueDate === day)
-                      .map((s) => (
-                        <Chip key={s.stepId} step={s} person={s.personId ? byId.get(s.personId) : undefined} late={!s.done && s.dueDate < today} onOpen={() => open(s)} />
-                      ))}
-                  </div>
-                );
-              })}
+        {picking && mode.kind === 'pick' && (
+          <PeoplePicker people={pickable(people)} ids={mode.ids} onChange={(next) => setMode({ kind: 'pick', ids: next })} onClose={() => setPicking(false)} />
+        )}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setExporting((e) => !e);
+              setPicking(false);
+            }}
+            className="flex h-9 items-center gap-1.5 rounded-full border border-[#e7e6eb] bg-white px-4 text-[13px] font-medium hover:bg-[#faf9fb]"
+          >
+            <Clock className="h-3.5 w-3.5" />
+            Export to Outlook
+          </button>
+          {exporting && <OutlookPop onClose={() => setExporting(false)} />}
+        </div>
+      </div>
+      {calendar.error && <p className="mb-3 text-[#a32117]">{errorText(calendar.error)}</p>}
+      <div className="overflow-hidden rounded-[12px] border border-[#e7e6eb] bg-white">
+        <div className="grid border-b border-[#e7e6eb]" style={{ gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` }}>
+          {DAY_NAMES.slice(0, days).map((d) => (
+            <div key={d} className="border-l border-[#e7e6eb] px-2.5 py-2.5 text-xs text-[#4a4b4d] first:border-l-0">
+              {d}
             </div>
           ))}
         </div>
+        {weeks.map((week) => (
+          <div key={week[0]} className="grid border-b border-[#e7e6eb] last:border-b-0" style={{ gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` }}>
+            {week.map((day) => {
+              const date = fromIso(day);
+              const isToday = day === today;
+              return (
+                <div key={day} className={cn('flex min-h-[148px] flex-col gap-1.5 border-l border-[#e7e6eb] p-2 first:border-l-0', isToday && 'bg-[#faf6fc]')}>
+                  <span className={cn('px-0.5 text-[13px]', isToday ? 'font-semibold text-ph-purple' : 'text-[#4a4b4d]')}>
+                    {date.getDate() === 1 ? `1 ${MONTHS[date.getMonth()]!.slice(0, 3)}` : date.getDate()}
+                  </span>
+                  {steps
+                    .filter((s) => s.dueDate === day)
+                    .map((s) => (
+                      <Chip key={s.stepId} step={s} person={s.personId ? byId.get(s.personId) : undefined} late={!s.done && s.dueDate < today} onOpen={() => open(s)} />
+                    ))}
+                </div>
+              );
+            })}
+          </div>
+        ))}
       </div>
-    </div>
+    </BoardSubPage>
   );
 }
 

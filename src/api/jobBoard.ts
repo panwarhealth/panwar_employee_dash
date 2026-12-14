@@ -439,5 +439,29 @@ export const setListArchived = (id: string, archived: boolean) =>
   apiFetch<void>(`/jb/admin/lists/${id}/archived`, { method: 'PUT', body: { archived } });
 export const reorderLists = (ids: string[]) => apiFetch<void>('/jb/admin/lists/order', { method: 'PUT', body: { ids } });
 
+export interface JbListDraft extends JbListWrite {
+  key: string;
+  id: string | null;
+  archived: boolean;
+  was: JbAdminList | null;
+}
+
+export const saveLists = async (drafts: JbListDraft[]) => {
+  const ids = new Map<string, string>();
+  for (const row of drafts) {
+    const data = { name: row.name, personId: row.personId };
+    if (!row.id) {
+      ids.set(row.key, (await createList(data)).id);
+      continue;
+    }
+    ids.set(row.key, row.id);
+    if (row.was && (row.was.name !== row.name || row.was.personId !== row.personId)) await updateList(row.id, data);
+    if (row.was && row.was.archived !== row.archived) await setListArchived(row.id, row.archived);
+  }
+  const active = drafts.filter((r) => !r.archived).map((r) => ids.get(r.key)!);
+  if (active.length) await reorderLists(active);
+  return getAdminLists();
+};
+
 export const exportBoard = (format: 'csv' | 'json', date: string) =>
   apiDownload(`/jb/admin/export.${format}`, `job-board-${date}.${format}`);

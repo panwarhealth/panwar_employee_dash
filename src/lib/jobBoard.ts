@@ -65,6 +65,14 @@ export const clockTime = (utc: string) => {
   return `${h}:${String(d.getMinutes()).padStart(2, '0')}${d.getHours() < 12 ? 'am' : 'pm'}`;
 };
 
+export const dayWord = (utc: string) => {
+  const d = new Date(utc).toDateString();
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (d === new Date().toDateString()) return 'Today';
+  return d === yesterday.toDateString() ? 'Yesterday' : localDate(utc);
+};
+
 export const whenLabel = (utc: string) => {
   const d = new Date(utc);
   const today = new Date();

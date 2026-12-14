@@ -1,16 +1,15 @@
 import { useState } from 'react';
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { X } from 'lucide-react';
 import {
   createTemplate,
   deleteTemplate,
-  LOOK,
   updateTemplate,
   type JbTemplate,
   type JbTemplateWrite,
 } from '@/api/jobBoard';
 import { errorText, useBoard, useJbMutation, useTemplates } from '@/hooks/useJobBoard';
-import { BoardHeader } from '@/components/board/BoardHeader';
+import { BoardSubPage } from '@/components/board/BoardSubPage';
 import { firstName, stepsWord, workingDaysWord } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
 
@@ -33,7 +32,6 @@ const toDraft = (t: JbTemplate): Draft => ({
 const blank = (): Draft => ({ id: null, name: '', savedBy: null, steps: [{ key: newKey(), text: '', gapDays: 0 }] });
 
 function TemplatesPage() {
-  const navigate = useNavigate();
   const board = useBoard();
   const templates = useTemplates();
   const [search, setSearch] = useState('');
@@ -45,67 +43,57 @@ function TemplatesPage() {
   const shown = list.filter((t) => t.name.toLowerCase().includes(term));
 
   return (
-    <div className="-m-4 min-h-[calc(100%+2rem)] bg-[#f4f3f7] text-sm text-[#454646] md:-m-6 md:min-h-[calc(100%+3rem)]">
-      <BoardHeader
-        look={LOOK.Colour}
-        me={false}
-        onMe={(me) => void navigate({ to: '/app/board', search: me ? { view: 'me' } : {} })}
-        searchText=""
-        onSearchText={(q) => void navigate({ to: '/app/board', search: { q } })}
-        isAdmin={board.data?.isAdmin ?? false}
-      />
-      <div className="px-7 pb-10">
-        <div className="mb-3.5 flex items-center gap-2.5">
-          <h1 className="text-xl font-semibold text-[#1f2020]">Checklist templates</h1>
-          <span className="flex-1" />
-          {board.data?.isAdmin && (
-            <button type="button" onClick={() => setDraft(blank())} className="rounded-full bg-ph-purple px-5 py-2 text-sm font-medium text-white">
-              New template
-            </button>
-          )}
-        </div>
-        {board.data && !board.data.isAdmin && <p className="text-[#6a6b6d]">Only job board admins can edit templates.</p>}
-        {templates.error && <p className="text-[#a32117]">{errorText(templates.error)}</p>}
+    <BoardSubPage>
+      <div className="mb-3.5 flex items-center gap-2.5">
+        <h1 className="text-xl font-semibold text-[#1f2020]">Checklist templates</h1>
+        <span className="flex-1" />
         {board.data?.isAdmin && (
-          <div className="flex items-start gap-5">
-            <div className="w-[320px] flex-none rounded-[12px] border border-[#e7e6eb] bg-white p-3">
-              <input
-                type="search"
-                placeholder="Search templates"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="mb-2 h-9 w-full rounded-full border border-[#e7e6eb] px-3.5 outline-none focus:border-ph-purple"
-              />
-              {templates.data && shown.length === 0 && <p className="px-3 py-2 text-[#6a6b6d]">No templates yet.</p>}
-              {shown.map((t) => {
-                const on = t.id === current?.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setDraft(toDraft(t))}
-                    className={cn('mb-1 block w-full rounded-[8px] px-3 py-2.5 text-left', on ? 'bg-[#efe6f5]' : 'hover:bg-[#f7f3fa]')}
-                  >
-                    <span className={cn('block text-sm font-medium', on ? 'text-ph-purple' : 'text-[#1f2020]')}>{t.name}</span>
-                    <span className="block text-xs text-[#6a6b6d]">
-                      {stepsWord(t.steps.length)}{t.savedBy ? ` · saved by ${firstName(t.savedBy)}` : ''}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            {current && (
-              <Editor
-                key={current.id ?? 'new'}
-                start={current}
-                onSaved={(t) => setDraft(toDraft(t))}
-                onDeleted={() => setDraft(null)}
-              />
-            )}
-          </div>
+          <button type="button" onClick={() => setDraft(blank())} className="rounded-full bg-ph-purple px-5 py-2 text-sm font-medium text-white">
+            New template
+          </button>
         )}
       </div>
-    </div>
+      {board.data && !board.data.isAdmin && <p className="text-[#6a6b6d]">Only job board admins can edit templates.</p>}
+      {templates.error && <p className="text-[#a32117]">{errorText(templates.error)}</p>}
+      {board.data?.isAdmin && (
+        <div className="flex items-start gap-5">
+          <div className="w-[320px] flex-none rounded-[12px] border border-[#e7e6eb] bg-white p-3">
+            <input
+              type="search"
+              placeholder="Search templates"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="mb-2 h-9 w-full rounded-full border border-[#e7e6eb] px-3.5 outline-none focus:border-ph-purple"
+            />
+            {templates.data && shown.length === 0 && <p className="px-3 py-2 text-[#6a6b6d]">No templates yet.</p>}
+            {shown.map((t) => {
+              const on = t.id === current?.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setDraft(toDraft(t))}
+                  className={cn('mb-1 block w-full rounded-[8px] px-3 py-2.5 text-left', on ? 'bg-[#efe6f5]' : 'hover:bg-[#f7f3fa]')}
+                >
+                  <span className={cn('block text-sm font-medium', on ? 'text-ph-purple' : 'text-[#1f2020]')}>{t.name}</span>
+                  <span className="block text-xs text-[#6a6b6d]">
+                    {stepsWord(t.steps.length)}{t.savedBy ? ` · saved by ${firstName(t.savedBy)}` : ''}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {current && (
+            <Editor
+              key={current.id ?? 'new'}
+              start={current}
+              onSaved={(t) => setDraft(toDraft(t))}
+              onDeleted={() => setDraft(null)}
+            />
+          )}
+        </div>
+      )}
+    </BoardSubPage>
   );
 }
 

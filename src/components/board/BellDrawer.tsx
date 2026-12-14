@@ -4,7 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { Clock } from 'lucide-react';
 import { NOTIFY, readAllNotifications, readNotification, type JbBellItem } from '@/api/jobBoard';
 import { errorText, useBell, useBoard, useJbMutation } from '@/hooks/useJobBoard';
-import { clockTime, firstName, localDate, peopleById } from '@/lib/jobBoard';
+import { clockTime, dayWord, firstName, peopleById } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
 import { ClientTile, Face } from './bits';
 
@@ -12,21 +12,11 @@ type Tab = 'mentions' | 'everything';
 
 const dayKey = (utc: string) => new Date(utc).toDateString();
 
-const dayHeading = (utc: string) => {
-  const d = new Date(utc);
-  const today = new Date();
-  const yesterday = new Date();
-  yesterday.setDate(today.getDate() - 1);
-  if (d.toDateString() === today.toDateString()) return 'Today';
-  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
-  return localDate(utc);
-};
-
 const timeLabel = (utc: string) => {
   const minutes = Math.floor((Date.now() - new Date(utc).getTime()) / 60_000);
   if (minutes < 1) return 'Just now';
   if (minutes < 60) return `${minutes} min ago`;
-  const heading = dayHeading(utc);
+  const heading = dayWord(utc);
   return heading === 'Today' ? clockTime(utc) : `${heading} ${clockTime(utc)}`;
 };
 
@@ -34,7 +24,7 @@ const groupsOf = (items: JbBellItem[]) => {
   const days: { key: string; heading: string; cards: JbBellItem[][] }[] = [];
   for (const item of items) {
     let day = days.find((d) => d.key === dayKey(item.createdAt));
-    if (!day) days.push((day = { key: dayKey(item.createdAt), heading: dayHeading(item.createdAt), cards: [] }));
+    if (!day) days.push((day = { key: dayKey(item.createdAt), heading: dayWord(item.createdAt), cards: [] }));
     const group = day.cards.find((g) => g[0]!.cardId === item.cardId);
     if (group) group.push(item);
     else day.cards.push([item]);
