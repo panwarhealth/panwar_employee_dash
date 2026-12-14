@@ -183,13 +183,13 @@ function QuestionFrame({
             {submit(partCss(ctx, look.buttonStyle))}
           </div>
         )}
-        {!submitted &&
-          !kept &&
+        {((!submitted && !kept) || (submitted && popup && shownCorrect)) &&
           submit({
             ...partCss(ctx, look.buttonStyle),
             alignSelf: align,
             justifySelf: align,
             margin,
+            visibility: submitted ? 'hidden' : undefined,
           })}
       </div>
       {popupOpen &&
