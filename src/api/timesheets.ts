@@ -260,10 +260,25 @@ export interface Booking {
   jobColor: string | null;
 }
 
+export interface ScheduleStep {
+  stepId: string;
+  cardId: string;
+  personId: string;
+  dueDate: string;
+  text: string;
+  done: boolean;
+  jobId: string;
+  jobCode: string;
+  jobTitle: string;
+  clientName: string;
+  jobColor: string | null;
+}
+
 export interface Schedule {
   people: SchedulePerson[];
   jobs: ScheduleJob[];
   bookings: Booking[];
+  steps: ScheduleStep[];
 }
 
 export type BookingBody = Omit<

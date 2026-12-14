@@ -2075,3 +2075,63 @@
     padding: 9px 10px;
   }
 }
+.ts .fc-steps {
+  min-height: 38px;
+}
+.ts .fc-steps .fc-l small {
+  color: var(--purple);
+}
+.ts .fstep {
+  position: absolute;
+  top: 6px;
+  height: 26px;
+  min-width: 26px;
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px 0 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(43, 44, 44, 0.16);
+  background: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  z-index: 1;
+}
+.ts .fstep span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ts .fstep.late {
+  border-color: #e3a29b;
+  background: #fbe4e1;
+  color: #a32117;
+}
+.ts .fstep.done span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.ts .fstep.dragging {
+  opacity: 0.7;
+  cursor: grabbing;
+}
+.ts .fstep-tick {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 999px;
+  border: 1.5px solid var(--purple);
+  background: #fff;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+.ts .fstep.done .fstep-tick {
+  background: var(--purple);
+}

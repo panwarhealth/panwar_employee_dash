@@ -89,7 +89,11 @@ export function ClientModal({
             style={{ flex: 1 }}
           />
           {logoUrl.startsWith('https://') && (
-            <img src={logoUrl} alt="" style={{ width: 32, height: 32, objectFit: 'contain', borderRadius: 6 }} />
+            <img
+              src={logoUrl}
+              alt=""
+              style={{ width: 32, height: 32, objectFit: 'contain', borderRadius: 6 }}
+            />
           )}
         </div>
       </div>
