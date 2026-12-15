@@ -133,7 +133,7 @@ export function BoardLists({
               colour={colour}
               onAdd={search ? undefined : () => setComposing(list.id)}
             />
-            <div className="-mx-1 flex min-h-0 flex-col gap-2 overflow-y-auto overflow-x-hidden px-1">
+            <div className="-ml-1 -mr-2 flex min-h-0 flex-col gap-2 overflow-y-auto overflow-x-hidden pl-1 pr-2">
               {shown.map((tile) => {
                 const isOriginal = tile.listId === list.id && tile.id !== dragId;
                 if (isOriginal) originalIndex += 1;
