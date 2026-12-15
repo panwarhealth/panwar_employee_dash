@@ -140,53 +140,66 @@ function QuietTile(props: TileProps) {
   const also = alsoText(tile, props.inList, props.lists);
   const kind = tile.nextDue ? dueKind(tile.nextDue) : null;
   const tone = kind ? DUE_TONE[kind] : null;
+  const faces = tile.personIds.map((id) => people.get(id));
+  const hasMeta =
+    tile.stepsTotal > 0 ||
+    tile.commentCount > 0 ||
+    (!!tile.nextDue && kind === 'ok') ||
+    !!also ||
+    tile.isPrivate ||
+    tile.archived ||
+    faces.length > 0;
 
   return (
     <div
       {...shell(props)}
-      className="flex cursor-pointer flex-col gap-1.5 rounded-[6px] bg-white px-3 py-2.5 text-[#1f2020] shadow-[0_1px_2px_rgba(0,0,0,0.06)] outline-none hover:shadow-[0_2px_8px_rgba(0,0,0,0.1)] focus-visible:ring-2 focus-visible:ring-ph-purple"
+      className="flex cursor-pointer flex-col gap-1 rounded-[6px] bg-white px-[10px] py-2 text-[#1f2020] shadow-[0_1px_2px_rgba(0,0,0,0.06)] outline-none hover:shadow-[0_2px_8px_rgba(0,0,0,0.1)] focus-visible:ring-2 focus-visible:ring-ph-purple"
     >
       <span className="flex items-center gap-1.5 text-xs font-semibold text-[#6a6b6d]">
         <span className="h-2 w-2 rounded-full" style={{ background: clientColour(tile.client) }} />
         <span className="flex-1">{clientName(tile.client)}</span>
         {tile.nextDue && tone && kind !== 'ok' && (
           <span
-            className="inline-flex h-[22px] items-center whitespace-nowrap rounded-full px-2 text-xs font-medium"
+            className="inline-flex h-5 items-center whitespace-nowrap rounded-full px-2 text-xs font-medium"
             style={{ background: tone.bg, color: tone.ink }}
           >
             {kind === 'late' ? `Late ${shortDate(tile.nextDue)}` : shortDate(tile.nextDue)}
           </span>
         )}
       </span>
-      <span className="text-sm font-semibold leading-[1.35]">
+      <span className="text-sm font-semibold leading-[1.3]">
         {tile.code && <span className="text-[#7a7b7d]">{tile.code} </span>}
         {tile.title}
       </span>
       {props.tags && <TagChips tags={props.tags} highlight={props.highlight} />}
-      <span className="flex items-center justify-between gap-2.5 text-xs text-[#6a6b6d]">
-        <span className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1">
-            <CheckSquare className="h-[13px] w-[13px]" />
-            {tile.stepsDone}/{tile.stepsTotal}
+      {hasMeta && (
+        <span className="flex items-center justify-between gap-2.5 text-xs text-[#6a6b6d]">
+          <span className="flex flex-wrap items-center gap-2.5">
+            {tile.stepsTotal > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <CheckSquare className="h-[13px] w-[13px]" />
+                {tile.stepsDone}/{tile.stepsTotal}
+              </span>
+            )}
+            {tile.commentCount > 0 && (
+              <span className="inline-flex items-center gap-1">
+                <MessageSquare className="h-[13px] w-[13px]" />
+                {tile.commentCount}
+              </span>
+            )}
+            {tile.nextDue && kind === 'ok' && <span>{shortDate(tile.nextDue)}</span>}
+            {also && (
+              <span className="inline-flex items-center gap-[3px] text-[11px] font-semibold text-[#7a7b7d]">
+                <Copy className="h-3 w-3" />
+                {also}
+              </span>
+            )}
+            {tile.isPrivate && <PrivateLabel />}
+            {tile.archived && <ArchivedLabel />}
           </span>
-          {tile.commentCount > 0 && (
-            <span className="inline-flex items-center gap-1">
-              <MessageSquare className="h-[13px] w-[13px]" />
-              {tile.commentCount}
-            </span>
-          )}
-          {tile.nextDue && kind === 'ok' && <span>{shortDate(tile.nextDue)}</span>}
-          {also && (
-            <span className="inline-flex items-center gap-[3px] text-[11px] font-semibold text-[#7a7b7d]">
-              <Copy className="h-3 w-3" />
-              {also}
-            </span>
-          )}
-          {tile.isPrivate && <PrivateLabel />}
-          {tile.archived && <ArchivedLabel />}
+          <Faces people={faces} size={20} />
         </span>
-        <Faces people={tile.personIds.map((id) => people.get(id))} size={20} />
-      </span>
+      )}
     </div>
   );
 }
