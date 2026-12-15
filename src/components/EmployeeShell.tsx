@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ArrowLeft, LogOut, Menu } from 'lucide-react';
 import { useAuth, useLogout } from '@/hooks/useAuth';
 import { MobileNav, Sidebar } from '@/components/Sidebar';
+import { cn } from '@/lib/utils';
 
 /**
  * Authed shell layout for /app/* routes. Persistent left sidebar + top bar
@@ -14,6 +15,7 @@ export function EmployeeShell() {
   const logout = useLogout();
   const router = useRouter();
   const onHome = useRouterState({ select: (state) => state.location.pathname === '/app' });
+  const onBoard = useRouterState({ select: (state) => state.location.pathname.startsWith('/app/board') });
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -21,7 +23,12 @@ export function EmployeeShell() {
       <Sidebar />
       {menuOpen && <MobileNav onClose={() => setMenuOpen(false)} />}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-ph-charcoal/10 bg-white px-3 md:px-6">
+        <header
+          className={cn(
+            'flex h-14 shrink-0 items-center justify-between border-b border-ph-charcoal/10 bg-white px-3 md:px-6',
+            onBoard && 'md:hidden',
+          )}
+        >
           <div className="flex min-w-0 items-center gap-2 md:gap-3">
             <button
               type="button"

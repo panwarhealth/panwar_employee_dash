@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from '@tanstack/react-router';
-import { Bell, Search, Settings } from 'lucide-react';
+import { Link, useRouter } from '@tanstack/react-router';
+import { ArrowLeft, Bell, LogOut, Search, Settings } from 'lucide-react';
 import { LOOK, exportBoard, type JbLook } from '@/api/jobBoard';
+import { useAuth, useLogout } from '@/hooks/useAuth';
 import { useBell } from '@/hooks/useJobBoard';
 import { todayIso } from '@/lib/timesheets';
 import { cn } from '@/lib/utils';
@@ -26,6 +27,7 @@ export function BoardHeader({
 }) {
   const dark = look === LOOK.Colour;
   const input = useRef<HTMLInputElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -69,6 +71,14 @@ export function BoardHeader({
       )}
     >
       <div className="flex items-center gap-3.5">
+        <button
+          type="button"
+          onClick={() => router.history.back()}
+          className={cn(roundButton(dark), 'hidden w-auto gap-1.5 px-4 text-[13px] font-medium md:flex')}
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back
+        </button>
         {!dark && (
           <span className="flex h-[26px] w-[26px] items-center justify-center rounded-[6px] bg-ph-purple text-[11px] font-semibold text-white">
             JB
@@ -119,6 +129,7 @@ export function BoardHeader({
         {isAdmin && <NavPill to="/app/board/activity" label="Activity" dark={dark} />}
         <BellButton dark={dark} />
         {isAdmin && <AdminMenu dark={dark} />}
+        <SignOut dark={dark} />
       </div>
     </div>
   );
@@ -196,6 +207,23 @@ const roundButton = (dark: boolean) =>
     'relative flex h-[33px] w-[33px] items-center justify-center rounded-full border',
     dark ? 'border-white/60 text-white hover:bg-white/10' : 'border-[#e7e6eb] text-[#4a4b4d] hover:bg-black/5',
   );
+
+function SignOut({ dark }: { dark: boolean }) {
+  const { user } = useAuth();
+  const logout = useLogout();
+  return (
+    <button
+      type="button"
+      title={user?.name ?? user?.email ?? undefined}
+      onClick={() => logout.mutate()}
+      disabled={logout.isPending}
+      className={cn(roundButton(dark), 'hidden w-auto gap-1.5 px-4 text-[13px] font-medium md:flex')}
+    >
+      <LogOut className="h-3.5 w-3.5" />
+      Sign out
+    </button>
+  );
+}
 
 function BellButton({ dark }: { dark: boolean }) {
   const bell = useBell();
