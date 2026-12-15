@@ -7,6 +7,13 @@ import { exchangeEntraToken } from '@/api/auth';
 import { routeTree } from './routeTree.gen';
 import './index.css';
 
+window.addEventListener('vite:preloadError', () => {
+  const last = Number(sessionStorage.getItem('chunkReloadAt') ?? 0);
+  if (Date.now() - last < 10000) return;
+  sessionStorage.setItem('chunkReloadAt', String(Date.now()));
+  window.location.reload();
+});
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
