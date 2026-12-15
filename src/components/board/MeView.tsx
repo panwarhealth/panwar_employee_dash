@@ -166,7 +166,7 @@ function MeColumn({
 const listClass = (quiet: boolean, width: string) =>
   cn('box-border flex flex-none flex-col gap-2', width, quiet ? 'rounded-[8px] bg-[#efeff1] p-2' : 'rounded-[10px] p-2.5');
 
-const listStyle = (quiet: boolean) => (quiet ? undefined : { background: '#ebe4f1' });
+const listStyle = (quiet: boolean) => (quiet ? undefined : { background: '#e2d7ea' });
 
 const noteClass = (quiet: boolean) => (quiet ? 'text-[#5a5b5d]' : 'text-[#7a5e8a]');
 
