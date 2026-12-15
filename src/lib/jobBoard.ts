@@ -5,13 +5,13 @@ import type { ShellTheme } from '@/lib/shellTheme';
 export const PURPLE = '#702f8f';
 
 export const BOARD_SHELL_THEME: ShellTheme = {
-  navBg: '#5a2373',
+  navBg: '#45195a',
   navBorder: 'rgba(255, 255, 255, 0.08)',
   navText: 'rgba(255, 255, 255, 0.75)',
   navHoverBg: 'rgba(255, 255, 255, 0.1)',
   navHoverText: '#ffffff',
   navActiveBg: '#ffffff',
-  navActiveText: '#5a2373',
+  navActiveText: '#45195a',
   logoBg: '#ffffff',
   logoText: '#702f8f',
   brandText: '#ffffff',
