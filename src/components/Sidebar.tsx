@@ -50,10 +50,10 @@ function useNavItems(): NavItem[] {
 function Logo({ labelClass }: { labelClass: string }) {
   return (
     <div className="mb-3 flex items-center gap-2">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-ph-purple text-xs font-bold text-white">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--logo-bg)] text-xs font-bold text-[var(--logo-text)]">
         PH
       </div>
-      <span className={cn(labelClass, 'text-base font-semibold text-ph-purple')}>
+      <span className={cn(labelClass, 'text-base font-semibold text-[var(--brand-text)]')}>
         Panwar Health
       </span>
     </div>
@@ -71,7 +71,7 @@ export function Sidebar() {
 
   return (
     <div className="relative hidden w-14 shrink-0 md:block">
-      <nav className="group absolute inset-y-0 left-0 z-30 flex w-14 flex-col gap-1 overflow-hidden border-r border-ph-charcoal/10 bg-white p-2 shadow-sm transition-[width] duration-200 ease-in-out hover:w-56 hover:shadow-lg">
+      <nav className="group absolute inset-y-0 left-0 z-30 flex w-14 flex-col gap-1 overflow-hidden border-r border-[var(--nav-border)] bg-[var(--nav-bg)] p-2 shadow-sm transition-[width] duration-200 ease-in-out hover:w-56 hover:shadow-lg">
         <Logo labelClass={label} />
         {items.map((item) => (
           <NavLink key={item.to} item={item} labelClass={label} />
@@ -87,14 +87,14 @@ export function MobileNav({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 md:hidden">
       <div className="absolute inset-0 bg-ph-charcoal/40" onClick={onClose} />
-      <nav className="absolute inset-y-0 left-0 flex w-64 flex-col gap-1 bg-white p-3 shadow-xl">
+      <nav className="absolute inset-y-0 left-0 flex w-64 flex-col gap-1 bg-[var(--nav-bg)] p-3 shadow-xl">
         <div className="flex items-start justify-between">
           <Logo labelClass="" />
           <button
             type="button"
             onClick={onClose}
             title="Close menu"
-            className="rounded-md p-2 text-ph-charcoal/60 hover:bg-ph-charcoal/5"
+            className="rounded-md p-2 text-[var(--nav-text)] hover:bg-[var(--nav-hover-bg)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -124,11 +124,11 @@ function NavLink({
       activeOptions={{ exact: item.exact ?? false }}
       title={item.label}
       className={cn(
-        'flex items-center gap-2 rounded-md py-2 text-sm font-medium text-ph-charcoal/80 transition-colors',
-        'hover:bg-ph-charcoal/5 hover:text-ph-charcoal',
+        'flex items-center gap-2 rounded-md py-2 text-sm font-medium text-[var(--nav-text)] transition-colors',
+        'hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-text)]',
       )}
       activeProps={{
-        className: 'bg-ph-purple/10 text-ph-purple hover:bg-ph-purple/15 hover:text-ph-purple',
+        className: '!bg-[var(--nav-active-bg)] !text-[var(--nav-active-text)]',
       }}
     >
       <span className="flex w-9 shrink-0 justify-center">

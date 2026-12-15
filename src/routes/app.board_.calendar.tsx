@@ -5,11 +5,12 @@ import { type JbCalendarStep, type JbPerson } from '@/api/jobBoard';
 import { errorText, useBoard, useCalendar, useCalendarFeed } from '@/hooks/useJobBoard';
 import { BoardSubPage } from '@/components/board/BoardSubPage';
 import { Face } from '@/components/board/bits';
-import { clientColour, peopleById, pickable } from '@/lib/jobBoard';
+import { clientColour, peopleById, pickable, BOARD_SHELL_THEME } from '@/lib/jobBoard';
 import { addDays, fromIso, todayIso, weekStart } from '@/lib/timesheets';
 import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/app/board_/calendar')({
+  staticData: { shellTheme: BOARD_SHELL_THEME },
   component: CalendarPage,
 });
 

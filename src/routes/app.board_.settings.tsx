@@ -3,10 +3,11 @@ import { createFileRoute } from '@tanstack/react-router';
 import { saveLists, type JbAdminList, type JbListDraft } from '@/api/jobBoard';
 import { errorText, useAdminLists, useBoard, useJbMutation } from '@/hooks/useJobBoard';
 import { BoardSubPage } from '@/components/board/BoardSubPage';
-import { pickable } from '@/lib/jobBoard';
+import { pickable, BOARD_SHELL_THEME } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/app/board_/settings')({
+  staticData: { shellTheme: BOARD_SHELL_THEME },
   component: BoardSettingsPage,
 });
 

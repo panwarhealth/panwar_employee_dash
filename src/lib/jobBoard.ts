@@ -1,7 +1,24 @@
 import type { JbClient, JbList, JbPerson, JbTile } from '@/api/jobBoard';
 import { addDays, fromIso, todayIso } from '@/lib/timesheets';
+import type { ShellTheme } from '@/lib/shellTheme';
 
 export const PURPLE = '#702f8f';
+
+export const BOARD_SHELL_THEME: ShellTheme = {
+  navBg: '#5a2373',
+  navBorder: 'rgba(255, 255, 255, 0.08)',
+  navText: 'rgba(255, 255, 255, 0.75)',
+  navHoverBg: 'rgba(255, 255, 255, 0.1)',
+  navHoverText: '#ffffff',
+  navActiveBg: '#ffffff',
+  navActiveText: '#5a2373',
+  logoBg: '#ffffff',
+  logoText: '#702f8f',
+  brandText: '#ffffff',
+  barBg: '#5a2373',
+  barText: '#ffffff',
+  barBorder: 'rgba(255, 255, 255, 0.25)',
+};
 export const NO_CLIENT_COLOUR = '#5f636a';
 
 const PEOPLE_COLOURS = ['#702f8f', '#b41e8c', '#1f5fa8', '#0f6e78', '#c2410c', '#1f7a4d', '#7a3fa8', '#0f7fa8'];

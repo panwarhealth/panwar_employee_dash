@@ -4,11 +4,12 @@ import { ACTIVITY, type JbActivityKind, type JbLogRow, type JbPerson } from '@/a
 import { errorText, useActivity, useBoard } from '@/hooks/useJobBoard';
 import { BoardSubPage } from '@/components/board/BoardSubPage';
 import { Face } from '@/components/board/bits';
-import { NO_CLIENT_COLOUR, clockTime, dayWord, firstName, peopleById } from '@/lib/jobBoard';
+import { NO_CLIENT_COLOUR, clockTime, dayWord, firstName, peopleById, BOARD_SHELL_THEME } from '@/lib/jobBoard';
 import { addDays, todayIso } from '@/lib/timesheets';
 import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/app/board_/activity')({
+  staticData: { shellTheme: BOARD_SHELL_THEME },
   component: ActivityPage,
 });
 

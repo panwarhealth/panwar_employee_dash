@@ -10,10 +10,11 @@ import {
 } from '@/api/jobBoard';
 import { errorText, useBoard, useJbMutation, useTemplates } from '@/hooks/useJobBoard';
 import { BoardSubPage } from '@/components/board/BoardSubPage';
-import { firstName, stepsWord, workingDaysWord } from '@/lib/jobBoard';
+import { firstName, stepsWord, workingDaysWord, BOARD_SHELL_THEME } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
 
 export const Route = createFileRoute('/app/board_/templates')({
+  staticData: { shellTheme: BOARD_SHELL_THEME },
   component: TemplatesPage,
 });
 

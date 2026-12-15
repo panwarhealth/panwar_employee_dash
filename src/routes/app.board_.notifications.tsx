@@ -1,3 +1,4 @@
+import { BOARD_SHELL_THEME } from '@/lib/jobBoard';
 import { createFileRoute } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { NOTIFY, saveNotifySettings, type JbNotifyKind, type JbNotifySetting } from '@/api/jobBoard';
@@ -6,6 +7,7 @@ import { BoardSubPage } from '@/components/board/BoardSubPage';
 import { Toggle } from '@/components/board/bits';
 
 export const Route = createFileRoute('/app/board_/notifications')({
+  staticData: { shellTheme: BOARD_SHELL_THEME },
   component: NotificationSettingsPage,
 });
 

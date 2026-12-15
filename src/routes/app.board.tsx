@@ -1,3 +1,4 @@
+import { BOARD_SHELL_THEME } from '@/lib/jobBoard';
 import { useEffect, useState } from 'react';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -19,6 +20,7 @@ interface BoardSearch {
 const text = (v: unknown) => (typeof v === 'string' && v.length > 0 ? v : undefined);
 
 export const Route = createFileRoute('/app/board')({
+  staticData: { shellTheme: BOARD_SHELL_THEME },
   validateSearch: (search: Record<string, unknown>): BoardSearch => ({
     card: text(search.card),
     comment: text(search.comment),
