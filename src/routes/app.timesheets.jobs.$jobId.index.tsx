@@ -127,6 +127,10 @@ function JobPage() {
           <span>Total hours</span>
           <b>{fmtDec(j.spent)}</b>
         </div>
+        <div className="card">
+          <span>Scheduled hours</span>
+          <b>{fmtDec(j.scheduled)}</b>
+        </div>
         {budget !== null && (
           <div className="card">
             <span>Budget remaining ({Math.max(0, 100 - used)}%)</span>
@@ -238,6 +242,7 @@ function JobPage() {
               <tr>
                 <th>Person</th>
                 <th className="rh">Spent</th>
+                <th className="rh">Scheduled</th>
                 <th />
               </tr>
             </thead>
@@ -246,12 +251,14 @@ function JobPage() {
                 <tr key={p.personId}>
                   <td>{p.name}</td>
                   <td className="rh">{fmtDec(p.spent)}</td>
+                  <td className="rh">{fmtDec(p.scheduled)}</td>
                   <td className="ja">{p.isManager && <span className="badge">Manager</span>}</td>
                 </tr>
               ))}
               <tr className="tot">
                 <td>Total</td>
                 <td className="rh">{fmtDec(j.people.reduce((s, p) => s + p.spent, 0))}</td>
+                <td className="rh">{fmtDec(j.people.reduce((s, p) => s + p.scheduled, 0))}</td>
                 <td />
               </tr>
             </tbody>

@@ -105,6 +105,7 @@ export interface JobDetail {
   cardId: string | null;
   openedOn: string;
   spent: number;
+  scheduled: number;
   budget: number | null;
   tasks: {
     taskId: string;
@@ -118,6 +119,7 @@ export interface JobDetail {
     isManager: boolean;
     canLog: boolean;
     spent: number;
+    scheduled: number;
   }[];
   weeks: { weekStart: string; hours: number }[];
 }

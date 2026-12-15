@@ -1070,10 +1070,10 @@
 }
 .ts .jst {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin: 10px 0 26px;
-  max-width: 540px;
+  max-width: 810px;
 }
 .ts .jst .card {
   padding: 14px var(--ex);
