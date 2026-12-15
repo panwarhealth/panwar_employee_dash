@@ -94,7 +94,7 @@ export function BoardLists({
   return (
     <div
       onMouseDown={pan}
-      className="flex min-h-0 flex-1 items-start gap-[7px] overflow-x-auto px-7 pb-8"
+      className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-7 pb-8"
     >
       {board.lists.map((list, i) => {
         const shown = tilesInList(tiles, list.id);
@@ -214,7 +214,7 @@ function ListHead({
     <div className="px-1 pt-0.5">
       <div className="flex items-center gap-2">
         {!quiet && <span className="h-2.5 w-2.5 rounded-full" style={{ background: colour }} />}
-        <span className={cn('text-[13px] font-medium tracking-[0.01em]', quiet ? 'text-[#1f2020]' : 'text-[#3a1a4a]')}>{list.name}</span>
+        <span className={cn('text-[13px] tracking-[0.01em]', quiet ? 'font-medium text-[#1f2020]' : 'font-semibold text-[#400080]')}>{list.name}</span>
         <span
           className={cn(
             'rounded-full px-[7px] text-[11.5px] font-medium',
