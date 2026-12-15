@@ -40,7 +40,7 @@ export function MeView({ board, look, onOpen }: { board: JbBoard; look: JbLook; 
 
   return (
     <div className="flex items-start gap-3 overflow-x-auto px-7 pb-8">
-      <section className={listClass(quiet, 'w-[320px]')} style={listStyle(quiet, listColour(0))}>
+      <section className={listClass(quiet, 'w-[320px]')} style={listStyle(quiet)}>
         <ListTitle
           quiet={quiet}
           colour={listColour(0)}
@@ -147,7 +147,7 @@ function MeColumn({
   const people = peopleById(board.people);
   const quiet = look === LOOK.Quiet;
   return (
-    <section className={listClass(quiet, 'w-[280px]')} style={listStyle(quiet, colour)}>
+    <section className={listClass(quiet, 'w-[280px]')} style={listStyle(quiet)}>
       <ListTitle quiet={quiet} colour={colour} title={title} count={tiles.length} note={note} />
       {tiles.length === 0 && <div className={cn('px-1 pb-2 text-[13px]', noteClass(quiet))}>No cards here.</div>}
       {tiles.map((t) => (
@@ -166,8 +166,7 @@ function MeColumn({
 const listClass = (quiet: boolean, width: string) =>
   cn('box-border flex flex-none flex-col gap-2', width, quiet ? 'rounded-[8px] bg-[#efeff1] p-2' : 'rounded-[10px] p-2.5');
 
-const listStyle = (quiet: boolean, colour: string) =>
-  quiet ? undefined : { background: `color-mix(in srgb, ${colour} 24%, #f3eef7)` };
+const listStyle = (quiet: boolean) => (quiet ? undefined : { background: '#ebe4f1' });
 
 const noteClass = (quiet: boolean) => (quiet ? 'text-[#5a5b5d]' : 'text-[#7a5e8a]');
 
