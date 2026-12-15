@@ -902,6 +902,7 @@ function SchedulePage() {
           personId={editing.personId}
           job={editing.job}
           date={editing.date}
+          viewStart={today >= days[0]! && today <= days[days.length - 1]! ? today : start}
           onDaysOff={editing.onDaysOff}
           onClose={() => setEditing(null)}
         />
