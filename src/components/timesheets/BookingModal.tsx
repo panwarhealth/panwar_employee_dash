@@ -7,7 +7,6 @@ import {
   addDays,
   daysApart,
   parseHours,
-  todayIso,
   weekdayIndex,
   workingDays as countWorkingDays,
 } from '@/lib/timesheets';
@@ -23,6 +22,7 @@ export function BookingModal({
   personId,
   job: presetJob,
   date,
+  viewStart,
   onDaysOff: presetOnDaysOff = false,
   onClose,
 }: {
@@ -30,6 +30,7 @@ export function BookingModal({
   personId: string | null;
   job: JobChoice | null;
   date?: string;
+  viewStart: string;
   onDaysOff?: boolean;
   onClose: () => void;
 }) {
@@ -58,8 +59,8 @@ export function BookingModal({
     queryFn: () => ts.job(job!.id),
     enabled: !!job,
   });
-  const [from, setFrom] = useState(booking?.startDate ?? date ?? todayIso());
-  const [to, setTo] = useState(booking?.endDate ?? date ?? addDays(todayIso(), 4));
+  const [from, setFrom] = useState(booking?.startDate ?? date ?? viewStart);
+  const [to, setTo] = useState(booking?.endDate ?? date ?? addDays(viewStart, 4));
   const [hoursText, setHoursText] = useState(booking ? String(round2(booking.hoursPerDay)) : '');
   const [totalText, setTotalText] = useState<string | null>(null);
   const [note, setNote] = useState(booking?.note ?? '');
