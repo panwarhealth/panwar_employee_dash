@@ -58,6 +58,7 @@ function JobPage() {
   const used = budget ? Math.min(100, Math.round((j.spent / budget) * 100)) : 0;
   const taskBudget = j.tasks.reduce((s, t) => s + (t.budget ?? 0), 0);
   const taskSpent = j.tasks.reduce((s, t) => s + t.spent, 0);
+  const taskScheduled = j.tasks.reduce((s, t) => s + t.scheduled, 0) + j.scheduledNoTask;
 
   return (
     <>
@@ -181,6 +182,7 @@ function JobPage() {
                 <th className="rh">Budget</th>
                 <th className="rh">Spent</th>
                 <th />
+                <th className="rh">Scheduled</th>
                 <th className="rh">Remaining</th>
               </tr>
             </thead>
@@ -219,17 +221,29 @@ function JobPage() {
                         </span>
                       )}
                     </td>
+                    <td className="rh">{fmtDec(t.scheduled)}</td>
                     <td className={remaining !== null && remaining < 0 ? 'rh neg' : 'rh'}>
                       {remaining === null ? '' : fmtDec(remaining)}
                     </td>
                   </tr>
                 );
               })}
+              {j.scheduledNoTask > 0 && (
+                <tr>
+                  <td>No task</td>
+                  <td />
+                  <td />
+                  <td />
+                  <td className="rh">{fmtDec(j.scheduledNoTask)}</td>
+                  <td />
+                </tr>
+              )}
               <tr className="tot">
                 <td>Total</td>
                 <td className="rh">{taskBudget ? fmtDec(taskBudget) : ''}</td>
                 <td className="rh">{fmtDec(taskSpent)}</td>
                 <td />
+                <td className="rh">{fmtDec(taskScheduled)}</td>
                 <td className="rh">{taskBudget ? fmtDec(taskBudget - taskSpent) : ''}</td>
               </tr>
             </tbody>

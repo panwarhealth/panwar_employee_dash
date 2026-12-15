@@ -106,12 +106,14 @@ export interface JobDetail {
   openedOn: string;
   spent: number;
   scheduled: number;
+  scheduledNoTask: number;
   budget: number | null;
   tasks: {
     taskId: string;
     name: string;
     budget: number | null;
     spent: number;
+    scheduled: number;
   }[];
   people: {
     personId: string;
