@@ -122,7 +122,7 @@ export function BoardLists({
               'box-border flex max-h-full w-[280px] flex-none flex-col gap-2',
               quiet ? 'rounded-[8px] bg-[#efeff1] p-2' : 'rounded-[10px] p-2.5',
             )}
-            style={quiet ? undefined : { background: `${colour}17` }}
+            style={quiet ? undefined : { background: `color-mix(in srgb, ${colour} 24%, #f3eef7)` }}
           >
             <ListHead
               list={list}
@@ -214,11 +214,11 @@ function ListHead({
     <div className="px-1 pt-0.5">
       <div className="flex items-center gap-2">
         {!quiet && <span className="h-2.5 w-2.5 rounded-full" style={{ background: colour }} />}
-        <span className="text-[13px] font-medium tracking-[0.01em] text-[#1f2020]">{list.name}</span>
+        <span className={cn('text-[13px] font-medium tracking-[0.01em]', quiet ? 'text-[#1f2020]' : 'text-[#3a1a4a]')}>{list.name}</span>
         <span
           className={cn(
-            'rounded-full px-[7px] text-[11.5px] font-medium text-[#4a4b4d]',
-            quiet ? 'bg-[#e2e2e6]' : 'bg-white',
+            'rounded-full px-[7px] text-[11.5px] font-medium',
+            quiet ? 'bg-[#e2e2e6] text-[#4a4b4d]' : 'bg-[#e6daef] text-[#3a1a4a]',
           )}
         >
           {count}
@@ -229,13 +229,13 @@ function ListHead({
             type="button"
             aria-label={`Create a card in ${list.name}`}
             onClick={onAdd}
-            className="flex p-[3px] text-[#6a6b6d] hover:text-ph-purple"
+            className={cn('flex p-[3px] hover:text-ph-purple', quiet ? 'text-[#6a6b6d]' : 'text-[#7a5e8a]')}
           >
             <Plus className="h-[15px] w-[15px]" />
           </button>
         )}
       </div>
-      <div className="mt-0.5 text-[11.5px] text-[#5a5b5d]">
+      <div className={cn('mt-0.5 text-[11.5px]', quiet ? 'text-[#5a5b5d]' : 'text-[#7a5e8a]')}>
         {left} steps left
         {late > 0 && <b className="font-semibold text-[#a32117]"> · {late} late</b>}
       </div>

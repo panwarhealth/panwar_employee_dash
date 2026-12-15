@@ -5,7 +5,7 @@ export const PURPLE = '#702f8f';
 export const NO_CLIENT_COLOUR = '#5f636a';
 
 const PEOPLE_COLOURS = ['#702f8f', '#b41e8c', '#1f5fa8', '#0f6e78', '#c2410c', '#1f7a4d', '#7a3fa8', '#0f7fa8'];
-const LIST_COLOURS = ['#e8742f', '#702f8f', '#b41e8c', '#1f5fa8', '#0f7fa8', '#1f7a4d', '#c2410c', '#0f6e78', '#6b6f76'];
+const LIST_COLOURS = ['#702f8f', '#8d45ad', '#a75fc4', '#5a2373', '#b41e8c', '#9b4f9e', '#6a3d8f', '#c27bd6', '#4b1f61'];
 
 const hash = (text: string) => [...text].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 

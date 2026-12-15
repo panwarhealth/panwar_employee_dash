@@ -65,7 +65,7 @@ export function BoardHeader({
     <div
       className={cn(
         'mb-[13px] flex flex-wrap items-center justify-between gap-3',
-        dark ? 'bg-ph-purple px-7 py-2 text-white' : 'border-b border-[#e7e6eb] bg-white px-7 py-3.5 text-[#2f3030]',
+        dark ? 'bg-[#5a2373] px-7 py-2 text-white' : 'border-b border-[#e7e6eb] bg-white px-7 py-3.5 text-[#2f3030]',
       )}
     >
       <div className="flex items-center gap-3.5">

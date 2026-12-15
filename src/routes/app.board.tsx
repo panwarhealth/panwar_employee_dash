@@ -68,7 +68,7 @@ function BoardPage() {
   const found = results.data ?? [];
 
   return (
-    <div className={`-m-4 flex h-[calc(100%+2rem)] flex-col text-sm text-[#454646] md:-m-6 md:h-[calc(100%+3rem)] ${quiet ? 'bg-[#f7f7f8]' : 'bg-[#f4f3f7]'}`}>
+    <div className={`-m-4 flex h-[calc(100%+2rem)] flex-col text-sm text-[#454646] md:-m-6 md:h-[calc(100%+3rem)] ${quiet ? 'bg-[#f7f7f8]' : 'bg-ph-purple'}`}>
       <BoardHeader
         look={look}
         onLook={changeLook}
