@@ -94,7 +94,7 @@ export function BoardLists({
   return (
     <div
       onMouseDown={pan}
-      className="flex min-h-0 flex-1 items-start gap-[14px] overflow-x-auto px-7 pb-8"
+      className="flex min-h-0 flex-1 items-start gap-[7px] overflow-x-auto px-7 pb-8"
     >
       {board.lists.map((list, i) => {
         const shown = tilesInList(tiles, list.id);
@@ -119,7 +119,7 @@ export function BoardLists({
               finishDrop();
             }}
             className={cn(
-              'box-border flex max-h-full w-[290px] flex-none flex-col gap-2',
+              'box-border flex max-h-full w-[280px] flex-none flex-col gap-2',
               quiet ? 'rounded-[8px] bg-[#efeff1] p-2' : 'rounded-[10px] p-2.5',
             )}
             style={quiet ? undefined : { background: `${colour}17` }}

@@ -87,15 +87,15 @@ function ColourTile(props: TileProps) {
   return (
     <div
       {...shell(props)}
-      className="flex cursor-pointer gap-[9px] rounded-[6px] bg-white px-[10px] py-2 text-[#2f3030] shadow-[0_1px_0_rgba(43,44,44,0.12)] outline-none hover:shadow-[0_2px_8px_rgba(60,30,90,0.14)] focus-visible:ring-2 focus-visible:ring-ph-purple"
+      className="flex cursor-pointer gap-[10px] rounded-[6px] bg-white px-[10px] py-2 text-[#2f3030] shadow-[0_1px_0_rgba(43,44,44,0.12)] outline-none hover:shadow-[0_2px_8px_rgba(60,30,90,0.14)] focus-visible:ring-2 focus-visible:ring-ph-purple"
     >
-      <ClientTile client={tile.client} size={32} />
-      <span className="flex min-w-0 flex-1 flex-col gap-px">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.04em]" style={{ color: colour }}>
+      <ClientTile client={tile.client} size={42} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[13px] font-semibold uppercase tracking-[0.05em]" style={{ color: colour }}>
           {clientName(tile.client)}
           {also && <span className="font-medium normal-case tracking-normal text-[#616262]"> · {also}</span>}
         </span>
-        <span className="text-sm font-medium leading-[1.3]">
+        <span className="text-[12.5px] font-medium leading-[1.45] tracking-[0.01em]">
           {tile.code && <span className="text-[#616262]">{tile.code} | </span>}
           {tile.title}
         </span>
