@@ -45,7 +45,7 @@ export function BoardHeader({
       aria-pressed={on}
       className={cn(
         'rounded-full font-semibold transition-colors',
-        big ? 'px-[18px] py-[5px] text-[15px]' : 'px-3.5 py-[5px] text-[13px] font-medium',
+        big ? 'px-[13px] py-[5px] text-[12px]' : 'px-3.5 py-[5px] text-[12px] font-medium',
         on
           ? dark
             ? 'bg-white text-ph-purple'
@@ -64,8 +64,8 @@ export function BoardHeader({
   return (
     <div
       className={cn(
-        'mb-[22px] flex flex-wrap items-center justify-between gap-3',
-        dark ? 'bg-ph-purple px-7 py-4 text-white' : 'border-b border-[#e7e6eb] bg-white px-7 py-3.5 text-[#2f3030]',
+        'mb-[13px] flex flex-wrap items-center justify-between gap-3',
+        dark ? 'bg-ph-purple px-7 py-2 text-white' : 'border-b border-[#e7e6eb] bg-white px-7 py-3.5 text-[#2f3030]',
       )}
     >
       <div className="flex items-center gap-3.5">
@@ -79,10 +79,10 @@ export function BoardHeader({
           {pill('Me', me, () => onMe(true), true)}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-[13px]">
         {onLook && (
           <span className={group}>
-            <span className={cn('px-2 text-xs font-medium', dark ? 'text-white/85' : 'text-[#6a6b6d]')}>Look</span>
+            <span className={cn('px-2 text-[11px] font-medium', dark ? 'text-white/85' : 'text-[#6a6b6d]')}>Look</span>
             {pill('Colour', look === LOOK.Colour, () => onLook(LOOK.Colour), false)}
             {pill('Quiet', look === LOOK.Quiet, () => onLook(LOOK.Quiet), false)}
           </span>
@@ -96,7 +96,7 @@ export function BoardHeader({
             value={searchText}
             onChange={(e) => onSearchText(e.target.value)}
             className={cn(
-              'h-[38px] w-[260px] rounded-full border-0 bg-white/[0.16] px-4 text-sm text-white outline-none placeholder:text-white/60 focus:bg-white/25',
+              'h-[33px] w-[230px] rounded-full border-0 bg-white/[0.16] px-4 text-[13px] text-white outline-none placeholder:text-white/60 focus:bg-white/25',
               searchText && 'font-semibold',
             )}
           />
@@ -129,7 +129,7 @@ function NavPill({ to, label, dark }: { to: '/app/board/calendar' | '/app/board/
     <Link
       to={to}
       className={cn(
-        'flex h-[38px] items-center rounded-full border px-4 text-sm font-medium',
+        'flex h-[33px] items-center rounded-full border px-4 text-[13px] font-medium',
         dark ? 'border-white/60 text-white hover:bg-white/10' : 'border-[#e7e6eb] text-[#4a4b4d] hover:bg-black/5',
       )}
       activeProps={{ className: dark ? '!bg-white !text-ph-purple' : '!bg-ph-purple !border-ph-purple !text-white' }}
@@ -193,7 +193,7 @@ function AdminMenu({ dark }: { dark: boolean }) {
 
 const roundButton = (dark: boolean) =>
   cn(
-    'relative flex h-[38px] w-[38px] items-center justify-center rounded-full border',
+    'relative flex h-[33px] w-[33px] items-center justify-center rounded-full border',
     dark ? 'border-white/60 text-white hover:bg-white/10' : 'border-[#e7e6eb] text-[#4a4b4d] hover:bg-black/5',
   );
 

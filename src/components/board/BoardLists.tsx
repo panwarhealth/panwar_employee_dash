@@ -211,13 +211,13 @@ function ListHead({
   onAdd?: () => void;
 }) {
   return (
-    <div className="px-1 pb-1 pt-0.5">
+    <div className="px-1 pt-0.5">
       <div className="flex items-center gap-2">
         {!quiet && <span className="h-2.5 w-2.5 rounded-full" style={{ background: colour }} />}
-        <span className="text-sm font-semibold text-[#1f2020]">{list.name}</span>
+        <span className="text-[13px] font-medium tracking-[0.01em] text-[#1f2020]">{list.name}</span>
         <span
           className={cn(
-            'rounded-full px-[7px] text-xs font-medium text-[#4a4b4d]',
+            'rounded-full px-[7px] text-[11.5px] font-medium text-[#4a4b4d]',
             quiet ? 'bg-[#e2e2e6]' : 'bg-white',
           )}
         >
@@ -235,7 +235,7 @@ function ListHead({
           </button>
         )}
       </div>
-      <div className="mt-0.5 text-xs text-[#5a5b5d]">
+      <div className="mt-0.5 text-[11.5px] text-[#5a5b5d]">
         {left} steps left
         {late > 0 && <b className="font-semibold text-[#a32117]"> · {late} late</b>}
       </div>
