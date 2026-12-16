@@ -4,7 +4,7 @@ import { ChevronDown, Folder, Link2, X } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { archiveCard, editCard, getFolder, markSeen, moveCard, type JbCard } from '@/api/jobBoard';
 import { errorText, useBoard, useCard, useFeed, useJbMutation } from '@/hooks/useJobBoard';
-import { cardUrl, clientColour, clientName, localDate } from '@/lib/jobBoard';
+import { cardUrl, clientName, localDate } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
 import { ClientTile, GhostButton, PrivateLabel } from './bits';
 import { CommentsTab } from './CommentsTab';
@@ -111,7 +111,6 @@ function CardBody({
 
   const fresh = (feed.data?.comments ?? []).filter((c) => c.personId !== meId && (!seenAt || c.createdAt > seenAt)).length;
   const done = card.steps.filter((s) => s.doneAt).length;
-  const colour = clientColour(card.client);
 
   const openFolder = async () => {
     setNotice(null);
@@ -163,28 +162,24 @@ function CardBody({
       aria-modal="true"
       aria-label={card.title}
       onMouseDown={(e) => e.stopPropagation()}
-      className="mb-10 flex h-[min(1010px,calc(100vh-70px))] w-[880px] max-w-full flex-col overflow-hidden rounded-[14px] bg-[#f5f4f8] shadow-[0_20px_60px_rgba(20,10,30,0.35)]"
+      className="mb-10 flex h-[min(1010px,calc(100vh-70px))] w-[880px] max-w-full flex-col overflow-hidden rounded-[20px] bg-[#efe8f4] shadow-[0_20px_60px_rgba(20,10,30,0.35)]"
     >
-      <div className="h-2 flex-none" style={{ background: colour }} />
-      <div className="flex flex-none items-start gap-3.5 bg-white px-6 pb-1.5 pt-5">
+      <div className="flex flex-none items-start gap-3.5 bg-[#5a2373] px-6 pb-1.5 pt-5">
         <ClientTile client={card.client} size={48} radius={8} />
         <div className="min-w-0 flex-1">
-          <div
-            className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.05em]"
-            style={{ color: colour }}
-          >
+          <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.05em] text-white">
             {clientName(card.client)}
             {card.isPrivate && <PrivateLabel />}
           </div>
           <TitleEditor card={card} />
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-[#5a5b5d]">
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-white">
             <span>In list</span>
             <span className="relative inline-flex">
               <select
                 aria-label="List"
                 value={card.listId}
                 onChange={(e) => move.mutate(e.target.value)}
-                className="h-7 cursor-pointer appearance-none rounded-full bg-[#f3ecf8] pl-3 pr-7 text-[13px] font-medium text-ph-purple outline-none"
+                className="h-7 max-w-[240px] cursor-pointer appearance-none truncate rounded-full bg-[#f3ecf8] pl-3 pr-7 text-[13px] font-medium text-ph-purple outline-none"
               >
                 {board?.lists.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -227,15 +222,15 @@ function CardBody({
           </GhostButton>
         </div>
       )}
-      <div className="flex flex-none gap-[34px] border-b border-[#e7e6eb] bg-white pl-[86px] pr-6">
+      <div className="flex flex-none gap-[34px] bg-[#5a2373] pl-[86px] pr-6">
         {tabs.map((t) => (
           <button
             key={t.key}
             type="button"
             onClick={() => setTab(t.key)}
             className={cn(
-              '-mb-px inline-flex items-center gap-[7px] border-b-[3px] px-0.5 py-3 text-base font-semibold',
-              tab === t.key ? 'border-ph-purple text-ph-purple' : 'border-transparent text-[#6a6b6d] hover:text-[#1f2020]',
+              'inline-flex items-center gap-[7px] border-b-[3px] px-0.5 py-3 text-[12.5px] font-semibold',
+              tab === t.key ? 'border-white text-white' : 'border-transparent text-white/70 hover:text-white',
             )}
           >
             {t.label}
@@ -299,7 +294,7 @@ function TitleEditor({ card }: { card: JbCard }) {
             setEditing(false);
           }
         }}
-        className="w-full rounded-[6px] border border-ph-purple px-1.5 text-2xl font-semibold leading-[1.25] text-[#1f2020] outline-none"
+        className="w-full rounded-[6px] border border-ph-purple px-1.5 text-lg font-semibold leading-[1.1] text-[#1f2020] outline-none"
       />
     );
   }
@@ -311,9 +306,9 @@ function TitleEditor({ card }: { card: JbCard }) {
         setTitle(card.title);
         setEditing(true);
       }}
-      className="cursor-text text-2xl font-semibold leading-[1.25] text-[#1f2020]"
+      className="cursor-text text-lg font-semibold leading-[1.1] text-white"
     >
-      {card.code && <span className="text-[#7a7b7d]">{card.code} | </span>}
+      {card.code && <span>{card.code} | </span>}
       {card.title}
       {save.isError && <span className="ml-2 text-[13px] font-normal text-[#a32117]">{errorText(save.error)}</span>}
     </h2>

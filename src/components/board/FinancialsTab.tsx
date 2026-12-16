@@ -23,7 +23,7 @@ export function FinancialsTab({ card }: { card: JbCard }) {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <section className="rounded-[12px] border border-[#e7e6eb] bg-white px-[18px] py-4">
+      <section className="rounded-[12px] border border-[#e7e6eb] bg-[#f5f0fa] px-[18px] py-4">
         <div className="mb-3 flex items-center gap-2.5">
           <h3 className="text-[15px] font-semibold text-[#1f2020]">Financials</h3>
           <span className="flex-1" />

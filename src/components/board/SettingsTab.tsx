@@ -61,7 +61,7 @@ export function SettingsTab({ card, onArchive }: { card: JbCard; onArchive: () =
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <section className="rounded-[12px] border border-[#e7e6eb] bg-white px-6 py-[22px]">
+      <section className="rounded-[12px] border border-[#e7e6eb] bg-[#f5f0fa] px-6 py-[22px]">
         <h3 className="mb-2 text-[15px] font-semibold text-[#1f2020]">Justin job</h3>
         <JobPicker card={card} />
         <Rule />

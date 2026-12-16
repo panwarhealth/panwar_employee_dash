@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getFolder, type JbCommentWrite, type JbLink, type JbPerson } from '@/api/jobBoard';
 import { errorText, useBoard } from '@/hooks/useJobBoard';
 import { firstName } from '@/lib/jobBoard';
+import { cn } from '@/lib/utils';
 import { Face, GhostButton } from './bits';
 import { FileBadge } from './FileBadge';
 
@@ -43,6 +44,7 @@ export function CommentBox({
   );
   const [query, setQuery] = useState<string | null>(null);
   const [browsing, setBrowsing] = useState(false);
+  const [focused, setFocused] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -94,11 +96,19 @@ export function CommentBox({
     onSubmit({ body, mentionIds, attachments: draft.attachments }, () => setDraft(blank));
   };
 
+  const open = !!initial || focused || browsing || draft.body !== '' || draft.attachments.length > 0;
+
   return (
-    <div className="relative flex-none rounded-[10px] border border-[#e7e6eb] bg-white">
+    <div
+      className="relative flex-none rounded-[10px] border border-[#e7e6eb] bg-white"
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
+    >
       <textarea
         ref={area}
-        rows={initial ? 3 : 2}
+        rows={initial ? 3 : open ? 2 : 1}
         value={draft.body}
         onChange={(e) => onType(e.target.value, e.target.selectionStart)}
         onKeyDown={(e) => {
@@ -113,7 +123,10 @@ export function CommentBox({
           }
         }}
         placeholder="Add a comment. Use @ to tag."
-        className="block w-full resize-none rounded-t-[10px] border-b border-[#e7e6eb] px-3.5 py-3 text-sm text-[#1f2020] outline-none placeholder:text-[#8a8b8d]"
+        className={cn(
+          'block w-full resize-none px-3.5 text-sm text-[#1f2020] outline-none placeholder:text-[#8a8b8d]',
+          open ? 'rounded-t-[10px] border-b border-[#e7e6eb] py-2.5' : 'rounded-[10px] py-2',
+        )}
       />
       {matches.length > 0 && (
         <div className="absolute bottom-full left-3 z-20 mb-1 w-64 overflow-hidden rounded-[8px] border border-[#e7e6eb] bg-white shadow-lg">
@@ -152,7 +165,8 @@ export function CommentBox({
           ))}
         </div>
       )}
-      <div className="flex items-center justify-between px-2.5 py-2">
+      {open && (
+      <div className="flex items-center justify-between px-2.5 py-1.5" onMouseDown={(e) => e.preventDefault()}>
         <GhostButton className="h-7" onClick={() => setBrowsing((b) => !b)}>
           <Paperclip className="h-[13px] w-[13px]" />
           Attach from SharePoint
@@ -169,6 +183,7 @@ export function CommentBox({
           </button>
         </div>
       </div>
+      )}
       {browsing && (
         <FolderPicker
           cardId={cardId}

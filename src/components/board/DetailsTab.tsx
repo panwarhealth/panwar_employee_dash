@@ -11,7 +11,7 @@ const field = 'flex h-[38px] items-center gap-2 rounded-[8px] px-[11px] text-sm 
 export function DetailsTab({ card, onTag }: { card: JbCard; onTag: (tag: string) => void }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-      <section className="rounded-[12px] border border-[#e7e6eb] bg-white px-[18px] py-4">
+      <section className="rounded-[12px] border border-[#e7e6eb] bg-[#f5f0fa] px-[18px] py-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="mb-[5px] block text-xs text-[#6a6b6d]">Client</label>
@@ -229,7 +229,7 @@ function Links({ card }: { card: JbCard }) {
     'h-9 rounded-[8px] border border-[#d6d5dc] px-3 text-sm text-[#1f2020] outline-none focus:border-ph-purple';
 
   return (
-    <section className="rounded-[12px] border border-[#e7e6eb] bg-white px-[18px] py-4">
+    <section className="rounded-[12px] border border-[#e7e6eb] bg-[#f5f0fa] px-[18px] py-4">
       <div className="mb-3 flex items-center gap-2.5">
         <h3 className="text-[15px] font-semibold text-[#1f2020]">Helpful links</h3>
         <span className="flex-1" />

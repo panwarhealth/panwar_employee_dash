@@ -60,7 +60,7 @@ export function CommentsTab({
   }, [feed.data, commentId]);
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded-[12px] border border-[#e7e6eb] bg-white px-[18px] py-4">
+    <section className="flex min-h-0 flex-1 flex-col rounded-[12px] border border-[#e7e6eb] bg-[#f5f0fa] px-[18px] py-4">
       <div className="mb-2.5 flex flex-none items-center gap-2">
         <h3 className="text-[15px] font-semibold text-[#1f2020]">
           Comments <span className="font-medium text-[#6a6b6d]">{feed.data?.comments.length ?? 0}</span>
@@ -173,7 +173,10 @@ function CommentItem({
   const act = 'cursor-pointer hover:text-[#1f2020]';
 
   return (
-    <div data-comment={comment.id} className={cn('flex gap-3 rounded-[8px] py-2', highlighted && 'bg-[#f7f3fa] px-2')}>
+    <div data-comment={comment.id} className={cn(
+        'mb-1.5 flex gap-3 rounded-[8px] bg-white px-2.5 py-[9px] shadow-[0_1px_2px_rgba(60,30,90,0.14)]',
+        highlighted && 'outline outline-2 outline-ph-purple/50',
+      )}>
       {author ? (
         <Face person={author} size={30} />
       ) : (
@@ -201,7 +204,7 @@ function CommentItem({
         ) : (
           <>
             {comment.body && (
-              <p className="mb-1 mt-[3px] whitespace-pre-wrap break-words text-[15px] text-[#2f3030]">
+              <p className="mb-1 mt-[3px] whitespace-pre-wrap break-words font-[system-ui,-apple-system,'Segoe_UI',Roboto,sans-serif] text-sm font-semibold leading-[1.3] tracking-[-0.01em] text-[#2f3030]">
                 <Body comment={comment} people={people} />
               </p>
             )}

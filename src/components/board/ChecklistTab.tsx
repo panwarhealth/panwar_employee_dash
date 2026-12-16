@@ -73,7 +73,7 @@ export function ChecklistTab({ card }: { card: JbCard }) {
   };
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded-[12px] border border-[#e7e6eb] bg-white px-[18px] py-4">
+    <section className="flex min-h-0 flex-1 flex-col rounded-[12px] border border-[#e7e6eb] bg-[#f5f0fa] px-[18px] py-4">
       <div className="mb-3 flex flex-none items-center gap-2.5">
         <h3 className="text-[15px] font-semibold text-[#1f2020]">
           Checklist {done}/{steps.length}
