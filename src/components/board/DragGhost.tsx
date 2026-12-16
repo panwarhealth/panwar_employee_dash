@@ -35,12 +35,12 @@ export function useDragGhost() {
       });
     };
     const onEnd = () => setGhost(null);
-    document.addEventListener('dragover', onOver);
+    document.addEventListener('dragover', onOver, true);
     document.addEventListener('dragend', onEnd);
     document.addEventListener('drop', onEnd);
     return () => {
       cancelAnimationFrame(frame);
-      document.removeEventListener('dragover', onOver);
+      document.removeEventListener('dragover', onOver, true);
       document.removeEventListener('dragend', onEnd);
       document.removeEventListener('drop', onEnd);
     };
