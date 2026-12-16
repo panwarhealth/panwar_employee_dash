@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 
 const blank = new Image();
 blank.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -46,11 +46,11 @@ export function useDragGhost() {
     };
   }, [ghost]);
 
-  const start = (e: DragEvent, content: ReactNode) => {
+  const start = useCallback((e: DragEvent, content: ReactNode) => {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     e.dataTransfer.setDragImage(blank, 0, 0);
     setGhost({ content, width: rect.width, dx: e.clientX - rect.left, dy: e.clientY - rect.top, x: e.clientX, y: e.clientY });
-  };
+  }, []);
 
   const layer = ghost ? (
     <div

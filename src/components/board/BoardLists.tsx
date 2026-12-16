@@ -1,12 +1,12 @@
-import { useDragGhost } from './DragGhost';
-import { useState, type DragEvent, type MouseEvent } from 'react';
+import { memo, useCallback, useMemo, useRef, useState, type DragEvent, type MouseEvent } from 'react';
 import { Plus, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { LOOK, createCard, moveCard, type JbBoard, type JbList, type JbLook, type JbTile } from '@/api/jobBoard';
+import { LOOK, createCard, moveCard, type JbBoard, type JbList, type JbLook, type JbPerson, type JbTile } from '@/api/jobBoard';
 import { errorText, jbKeys, useJbMutation } from '@/hooks/useJobBoard';
 import { listColour, peopleById, tilesInList } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
 import { CardTile } from './CardTile';
+import { useDragGhost } from './DragGhost';
 
 interface Drop {
   listId: string;
@@ -31,19 +31,40 @@ export function BoardLists({
   const [drop, setDrop] = useState<Drop | null>(null);
   const [composing, setComposing] = useState<string | null>(null);
   const ghost = useDragGhost();
-  const lists = new Map(board.lists.map((l) => [l.id, l]));
-  const people = peopleById(board.people);
-  const move = useJbMutation(({ id, listId, index }: { id: string; listId: string; index: number }) =>
+  const lists = useMemo(() => new Map(board.lists.map((l) => [l.id, l])), [board.lists]);
+  const people = useMemo(() => peopleById(board.people), [board.people]);
+  const shownByList = useMemo(() => new Map(board.lists.map((l) => [l.id, tilesInList(tiles, l.id)])), [board.lists, tiles]);
+  const { mutate: moveTo } = useJbMutation(({ id, listId, index }: { id: string; listId: string; index: number }) =>
     moveCard(id, listId, index),
   );
+  const startGhost = ghost.start;
 
-  const originals = (listId: string) =>
-    tiles.filter((t) => t.listId === listId && t.id !== dragId).sort((a, b) => a.sortOrder - b.sortOrder);
+  const live = useRef({ tiles, dragId, drop });
+  live.current = { tiles, dragId, drop };
 
-  const finishDrop = () => {
-    if (dragId && drop) {
-      const id = dragId;
-      const target = drop;
+  const originals = useCallback(
+    (listId: string) =>
+      live.current.tiles
+        .filter((t) => t.listId === listId && t.id !== live.current.dragId)
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+    [],
+  );
+
+  const setDropIfNew = useCallback((next: Drop) => {
+    const d = live.current.drop;
+    if (d?.listId === next.listId && d.index === next.index) return;
+    live.current.drop = next;
+    setDrop(next);
+  }, []);
+
+  const endDrag = useCallback(() => {
+    setDragId(null);
+    setDrop(null);
+  }, []);
+
+  const finishDrop = useCallback(() => {
+    const { dragId: id, drop: target } = live.current;
+    if (id && target) {
       queryClient.setQueryData<JbBoard>(jbKeys.board, (old) => {
         if (!old) return old;
         const moving = old.cards.find((c) => c.id === id);
@@ -58,22 +79,43 @@ export function BoardLists({
           ),
         };
       });
-      move.mutate({ id, listId: target.listId, index: target.index });
+      moveTo({ id, listId: target.listId, index: target.index });
     }
-    setDragId(null);
-    setDrop(null);
-  };
+    endDrag();
+  }, [queryClient, moveTo, endDrag]);
 
-  const overTile = (e: DragEvent, list: JbList, tile: JbTile) => {
-    if (!dragId || tile.listId !== list.id) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const index = originals(list.id).findIndex((t) => t.id === tile.id);
-    if (index < 0) return;
-    const next = { listId: list.id, index: e.clientY > rect.top + rect.height / 2 ? index + 1 : index };
-    if (next.listId !== drop?.listId || next.index !== drop.index) setDrop(next);
-  };
+  const overTile = useCallback(
+    (e: DragEvent, listId: string, tile: JbTile) => {
+      if (!live.current.dragId || tile.listId !== listId) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const index = originals(listId).findIndex((t) => t.id === tile.id);
+      if (index < 0) return;
+      setDropIfNew({ listId, index: e.clientY > rect.top + rect.height / 2 ? index + 1 : index });
+    },
+    [originals, setDropIfNew],
+  );
+
+  const overList = useCallback(
+    (e: DragEvent, listId: string) => {
+      if (!live.current.dragId) return;
+      e.preventDefault();
+      if (live.current.drop?.listId !== listId) setDropIfNew({ listId, index: originals(listId).length });
+    },
+    [originals, setDropIfNew],
+  );
+
+  const startDrag = useCallback(
+    (e: DragEvent, tile: JbTile, listId: string) => {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', tile.id);
+      startGhost(e, <CardTile tile={tile} look={look} inList={listId} lists={lists} people={people} onOpen={() => {}} />);
+      live.current.dragId = tile.id;
+      setDragId(tile.id);
+    },
+    [startGhost, look, lists, people],
+  );
 
   const pan = (e: MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -99,102 +141,142 @@ export function BoardLists({
       className="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-7 pb-8"
     >
       {board.lists.map((list, i) => {
-        const shown = tilesInList(tiles, list.id);
+        const shown = shownByList.get(list.id) ?? [];
         if (search && shown.length === 0) return null;
-        const left = shown.reduce((a, t) => a + (t.stepsTotal - t.stepsDone), 0);
-        const late = shown.filter((t) => t.stepsLate > 0).length;
-        const quiet = look === LOOK.Quiet;
-        const colour = listColour(i);
-        const dropIndex = drop?.listId === list.id ? drop.index : null;
-        let originalIndex = -1;
-
         return (
-          <section
+          <ListColumn
             key={list.id}
-            onDragOver={(e) => {
-              if (!dragId) return;
-              e.preventDefault();
-              if (drop?.listId !== list.id) setDrop({ listId: list.id, index: originals(list.id).length });
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              finishDrop();
-            }}
-            className={cn(
-              'box-border flex max-h-full w-[280px] flex-none flex-col gap-2',
-              quiet ? 'rounded-[8px] bg-[#efeff1] p-2' : 'rounded-[10px] p-2.5',
-            )}
-            style={quiet ? undefined : { background: `color-mix(in srgb, ${colour} 24%, #f3eef7)` }}
-          >
-            <ListHead
-              list={list}
-              count={shown.length}
-              left={left}
-              late={late}
-              quiet={quiet}
-              colour={colour}
-              onAdd={search ? undefined : () => setComposing(list.id)}
-            />
-            <div className="-ml-1 -mr-2 -mt-2 flex min-h-0 flex-col gap-2 overflow-y-auto overflow-x-hidden pb-2 pl-1 pr-2 pt-2">
-              {shown.map((tile) => {
-                const isOriginal = tile.listId === list.id && tile.id !== dragId;
-                if (isOriginal) originalIndex += 1;
-                return (
-                  <div
-                    data-nopan
-                    key={`${tile.id}-${list.id}`}
-                    className={cn(tile.id === dragId && 'opacity-75')}
-                    onDragEnd={() => {
-                      setDragId(null);
-                      setDrop(null);
-                    }}
-                  >
-                    {isOriginal && dropIndex === originalIndex && <DropLine />}
-                    <CardTile
-                      tile={tile}
-                      look={look}
-                      inList={list.id}
-                      lists={lists}
-                      people={people}
-                      tags={search ? tile.tags : undefined}
-                      highlight={search?.isTag ? search.text : undefined}
-                      onOpen={() => onOpen(tile.id)}
-                      onDragStart={
-                        search
-                          ? undefined
-                          : (e) => {
-                              e.dataTransfer.effectAllowed = 'move';
-                              e.dataTransfer.setData('text/plain', tile.id);
-                              ghost.start(
-                                e,
-                                <CardTile tile={tile} look={look} inList={list.id} lists={lists} people={people} onOpen={() => {}} />,
-                              );
-                              setDragId(tile.id);
-                            }
-                      }
-                      onDragOver={(e) => overTile(e, list, tile)}
-                    />
-                  </div>
-                );
-              })}
-              {dropIndex !== null && dropIndex > originalIndex && <DropLine />}
-            </div>
-            {!search && (
-              <Composer
-                listId={list.id}
-                quiet={quiet}
-                open={composing === list.id}
-                onOpenChange={(open) => setComposing(open ? list.id : null)}
-                onCreated={onOpen}
-              />
-            )}
-          </section>
+            list={list}
+            index={i}
+            shown={shown}
+            look={look}
+            search={search}
+            lists={lists}
+            people={people}
+            dragId={dragId && shown.some((t) => t.id === dragId) ? dragId : null}
+            dropIndex={drop?.listId === list.id ? drop.index : null}
+            composing={composing === list.id}
+            onComposing={setComposing}
+            onOpen={onOpen}
+            onStartDrag={search ? undefined : startDrag}
+            onOverTile={overTile}
+            onOverList={overList}
+            onDrop={finishDrop}
+            onEndDrag={endDrag}
+          />
         );
       })}
       {ghost.layer}
     </div>
   );
 }
+
+const ListColumn = memo(function ListColumn({
+  list,
+  index,
+  shown,
+  look,
+  search,
+  lists,
+  people,
+  dragId,
+  dropIndex,
+  composing,
+  onComposing,
+  onOpen,
+  onStartDrag,
+  onOverTile,
+  onOverList,
+  onDrop,
+  onEndDrag,
+}: {
+  list: JbList;
+  index: number;
+  shown: JbTile[];
+  look: JbLook;
+  search: { text: string; isTag: boolean } | null;
+  lists: Map<string, JbList>;
+  people: Map<string, JbPerson>;
+  dragId: string | null;
+  dropIndex: number | null;
+  composing: boolean;
+  onComposing: (listId: string | null) => void;
+  onOpen: (cardId: string) => void;
+  onStartDrag?: (e: DragEvent, tile: JbTile, listId: string) => void;
+  onOverTile: (e: DragEvent, listId: string, tile: JbTile) => void;
+  onOverList: (e: DragEvent, listId: string) => void;
+  onDrop: () => void;
+  onEndDrag: () => void;
+}) {
+  const left = shown.reduce((a, t) => a + (t.stepsTotal - t.stepsDone), 0);
+  const late = shown.filter((t) => t.stepsLate > 0).length;
+  const quiet = look === LOOK.Quiet;
+  const colour = listColour(index);
+  let originalIndex = -1;
+
+  return (
+    <section
+      onDragOver={(e) => onOverList(e, list.id)}
+      onDrop={(e) => {
+        e.preventDefault();
+        onDrop();
+      }}
+      className={cn(
+        'box-border flex max-h-full w-[280px] flex-none flex-col gap-2',
+        quiet ? 'rounded-[8px] bg-[#efeff1] p-2' : 'rounded-[10px] p-2.5',
+      )}
+      style={quiet ? undefined : { background: `color-mix(in srgb, ${colour} 24%, #f3eef7)` }}
+    >
+      <ListHead
+        list={list}
+        count={shown.length}
+        left={left}
+        late={late}
+        quiet={quiet}
+        colour={colour}
+        onAdd={search ? undefined : () => onComposing(list.id)}
+      />
+      <div className="-ml-1 -mr-2 -mt-2 flex min-h-0 flex-col gap-2 overflow-y-auto overflow-x-hidden pb-2 pl-1 pr-2 pt-2">
+        {shown.map((tile) => {
+          const isOriginal = tile.listId === list.id && tile.id !== dragId;
+          if (isOriginal) originalIndex += 1;
+          return (
+            <div
+              data-nopan
+              key={`${tile.id}-${list.id}`}
+              className={cn(tile.id === dragId && 'opacity-75')}
+              onDragEnd={onEndDrag}
+            >
+              {isOriginal && dropIndex === originalIndex && <DropLine />}
+              <CardTile
+                tile={tile}
+                look={look}
+                inList={list.id}
+                lists={lists}
+                people={people}
+                tags={search ? tile.tags : undefined}
+                highlight={search?.isTag ? search.text : undefined}
+                onOpen={() => onOpen(tile.id)}
+                onDragStart={onStartDrag ? (e) => onStartDrag(e, tile, list.id) : undefined}
+                onDragOver={(e) => onOverTile(e, list.id, tile)}
+              />
+            </div>
+          );
+        })}
+        {dropIndex !== null && dropIndex > originalIndex && <DropLine />}
+      </div>
+      {!search && (
+        <Composer
+          listId={list.id}
+          quiet={quiet}
+          open={composing}
+          onOpenChange={(open) => onComposing(open ? list.id : null)}
+          onCreated={onOpen}
+        />
+      )}
+    </section>
+  );
+});
 
 function DropLine() {
   return <div className="mb-2 h-1 rounded-full bg-ph-purple/60" />;
