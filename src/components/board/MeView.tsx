@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useDragGhost } from './DragGhost';
+import { useState, type DragEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Kanban } from 'lucide-react';
-import { LOOK, tickStep, type JbBoard, type JbDueStep, type JbLook, type JbTile } from '@/api/jobBoard';
-import { errorText, useJbMutation, useMeView } from '@/hooks/useJobBoard';
+import { LOOK, moveCard, tickStep, type JbBoard, type JbDueStep, type JbLook, type JbMe, type JbTile } from '@/api/jobBoard';
+import { errorText, jbKeys, useJbMutation, useMeView } from '@/hooks/useJobBoard';
 import { addDays, todayIso } from '@/lib/timesheets';
 import { clientColour, clientName, dayDate, listColour, peopleById, shortDate } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
@@ -32,8 +34,8 @@ export function MeView({ board, look, onOpen }: { board: JbBoard; look: JbLook; 
   const data = me.data;
 
   const quiet = look === LOOK.Quiet;
-  const columns: { title: string; note: string; colour: string; tiles: JbTile[] }[] = [
-    { title: 'In my list', note: 'Cards assigned to you', colour: listColour(1), tiles: data.inMyList },
+  const columns: { title: string; note: string; colour: string; tiles: JbTile[]; sortable?: boolean }[] = [
+    { title: 'In my list', note: 'Cards assigned to you', colour: listColour(1), tiles: data.inMyList, sortable: true },
     { title: 'Your steps on other cards', note: 'Action required on another card', colour: listColour(2), tiles: data.myStepsElsewhere },
     { title: 'Cards you follow', note: 'Cards you follow for updates', colour: listColour(3), tiles: data.following },
   ];
@@ -134,6 +136,7 @@ function MeColumn({
   note,
   colour,
   tiles,
+  sortable,
 }: {
   board: JbBoard;
   look: JbLook;
@@ -142,25 +145,129 @@ function MeColumn({
   note: string;
   colour: string;
   tiles: JbTile[];
+  sortable?: boolean;
 }) {
+  const queryClient = useQueryClient();
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [drop, setDrop] = useState<{ listId: string; index: number } | null>(null);
+  const ghost = useDragGhost();
+  const move = useJbMutation(({ id, listId, index }: { id: string; listId: string; index: number }) =>
+    moveCard(id, listId, index),
+  );
   const lists = new Map(board.lists.map((l) => [l.id, l]));
   const people = peopleById(board.people);
   const quiet = look === LOOK.Quiet;
+  const canDrag = (t: JbTile) => !!sortable && lists.get(t.listId)?.personId === board.meId;
+  const siblings = (listId: string) => tiles.filter((t) => t.listId === listId && canDrag(t) && t.id !== dragId);
+
+  const groups: { listId: string; tiles: JbTile[] }[] = [];
+  for (const t of tiles) {
+    const last = groups[groups.length - 1];
+    if (last && last.listId === t.listId) last.tiles.push(t);
+    else groups.push({ listId: t.listId, tiles: [t] });
+  }
+
+  const over = (e: DragEvent, tile: JbTile) => {
+    const dragged = tiles.find((t) => t.id === dragId);
+    if (!dragged || dragged.listId !== tile.listId || !canDrag(tile)) return;
+    e.preventDefault();
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const index = siblings(tile.listId).findIndex((t) => t.id === tile.id);
+    if (index < 0) return;
+    const next = { listId: tile.listId, index: e.clientY > rect.top + rect.height / 2 ? index + 1 : index };
+    if (next.listId !== drop?.listId || next.index !== drop.index) setDrop(next);
+  };
+
+  const finish = () => {
+    if (dragId && drop) {
+      const id = dragId;
+      const target = drop;
+      queryClient.setQueryData<JbMe>(jbKeys.me, (old) => {
+        if (!old) return old;
+        const moving = old.inMyList.find((t) => t.id === id);
+        if (!moving) return old;
+        const rest = old.inMyList.filter((t) => t.id !== id);
+        const peers = rest.filter((t) => t.listId === target.listId && lists.get(t.listId)?.personId === board.meId);
+        const at = target.index < peers.length ? rest.indexOf(peers[target.index]) : rest.indexOf(peers[peers.length - 1]) + 1;
+        rest.splice(at, 0, moving);
+        return { ...old, inMyList: rest };
+      });
+      move.mutate({ id, listId: target.listId, index: target.index });
+    }
+    setDragId(null);
+    setDrop(null);
+  };
+
   return (
-    <section className={listClass(quiet, 'w-[280px]')} style={listStyle(quiet)}>
+    <section
+      className={listClass(quiet, 'w-[280px]')}
+      style={listStyle(quiet)}
+      onDragOver={(e) => dragId && e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        finish();
+      }}
+    >
       <ListTitle quiet={quiet} colour={colour} title={title} count={tiles.length} note={note} />
       {tiles.length === 0 && <div className={cn('px-1 pb-2 text-[13px]', noteClass(quiet))}>No cards here.</div>}
-      {tiles.map((t) => (
-        <div key={t.id} className="flex flex-col gap-1">
-          <span className={cn('flex items-center gap-1.5 px-1 text-[11.5px] font-semibold', noteClass(quiet))}>
-            <Kanban className="h-3 w-3" />
-            {lists.get(t.listId)?.name ?? ''}
-          </span>
-          <CardTile tile={t} look={look} inList={t.listId} lists={lists} people={people} onOpen={() => onOpen(t.id)} />
-        </div>
-      ))}
+      {groups.map((g, gi) => {
+        let index = -1;
+        const dropHere = drop?.listId === g.listId ? drop.index : null;
+        return (
+          <div key={`${g.listId}-${gi}`} className="flex flex-col gap-2">
+            <span className={cn('-mb-1 flex items-center gap-1.5 px-1 text-[11.5px] font-semibold', noteClass(quiet))}>
+              <Kanban className="h-3 w-3" />
+              {lists.get(g.listId)?.name ?? ''}
+            </span>
+            {g.tiles.map((t) => {
+              const counted = canDrag(t) && t.id !== dragId;
+              if (counted) index += 1;
+              return (
+                <div
+                  key={t.id}
+                  className={cn(t.id === dragId && 'opacity-75')}
+                  onDragEnd={() => {
+                    setDragId(null);
+                    setDrop(null);
+                  }}
+                >
+                  {counted && dropHere === index && <DropLine />}
+                  <CardTile
+                    tile={t}
+                    look={look}
+                    inList={t.listId}
+                    lists={lists}
+                    people={people}
+                    onOpen={() => onOpen(t.id)}
+                    onDragStart={
+                      canDrag(t)
+                        ? (e) => {
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', t.id);
+                            ghost.start(
+                              e,
+                              <CardTile tile={t} look={look} inList={t.listId} lists={lists} people={people} onOpen={() => {}} />,
+                            );
+                            setDragId(t.id);
+                          }
+                        : undefined
+                    }
+                    onDragOver={(e) => over(e, t)}
+                  />
+                </div>
+              );
+            })}
+            {dropHere !== null && dropHere > index && <DropLine />}
+          </div>
+        );
+      })}
+      {ghost.layer}
     </section>
   );
+}
+
+function DropLine() {
+  return <div className="mb-2 h-1 rounded-full bg-ph-purple/60" />;
 }
 
 const listClass = (quiet: boolean, width: string) =>

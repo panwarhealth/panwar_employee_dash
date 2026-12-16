@@ -1,3 +1,4 @@
+import { useDragGhost } from './DragGhost';
 import { useState, type DragEvent, type MouseEvent } from 'react';
 import { Plus, X } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -29,6 +30,7 @@ export function BoardLists({
   const [dragId, setDragId] = useState<string | null>(null);
   const [drop, setDrop] = useState<Drop | null>(null);
   const [composing, setComposing] = useState<string | null>(null);
+  const ghost = useDragGhost();
   const lists = new Map(board.lists.map((l) => [l.id, l]));
   const people = peopleById(board.people);
   const move = useJbMutation(({ id, listId, index }: { id: string; listId: string; index: number }) =>
@@ -133,7 +135,7 @@ export function BoardLists({
               colour={colour}
               onAdd={search ? undefined : () => setComposing(list.id)}
             />
-            <div className="-ml-1 -mr-2 flex min-h-0 flex-col gap-2 overflow-y-auto overflow-x-hidden pl-1 pr-2">
+            <div className="-ml-1 -mr-2 -mt-1 flex min-h-0 flex-col gap-2 overflow-y-auto overflow-x-hidden pb-1 pl-1 pr-2 pt-1">
               {shown.map((tile) => {
                 const isOriginal = tile.listId === list.id && tile.id !== dragId;
                 if (isOriginal) originalIndex += 1;
@@ -141,7 +143,7 @@ export function BoardLists({
                   <div
                     data-nopan
                     key={`${tile.id}-${list.id}`}
-                    className={cn(tile.id === dragId && 'opacity-40')}
+                    className={cn(tile.id === dragId && 'opacity-75')}
                     onDragEnd={() => {
                       setDragId(null);
                       setDrop(null);
@@ -163,6 +165,10 @@ export function BoardLists({
                           : (e) => {
                               e.dataTransfer.effectAllowed = 'move';
                               e.dataTransfer.setData('text/plain', tile.id);
+                              ghost.start(
+                                e,
+                                <CardTile tile={tile} look={look} inList={list.id} lists={lists} people={people} onOpen={() => {}} />,
+                              );
                               setDragId(tile.id);
                             }
                       }
@@ -185,6 +191,7 @@ export function BoardLists({
           </section>
         );
       })}
+      {ghost.layer}
     </div>
   );
 }

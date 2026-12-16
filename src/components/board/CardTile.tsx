@@ -87,7 +87,7 @@ function ColourTile(props: TileProps) {
   return (
     <div
       {...shell(props)}
-      className="flex cursor-pointer gap-[10px] rounded-[6px] bg-white px-[10px] py-2 text-[#2a1735] shadow-[0_1px_0_rgba(43,44,44,0.12)] outline-none hover:shadow-[0_2px_8px_rgba(60,30,90,0.14)] focus-visible:ring-2 focus-visible:ring-ph-purple"
+      className="flex cursor-pointer gap-[10px] rounded-[6px] bg-white px-[10px] py-2 text-[#2a1735] shadow-[0_1px_0_rgba(43,44,44,0.12)] outline-none hover:shadow-[0_6px_14px_rgba(60,30,90,0.22)] hover:outline hover:outline-2 hover:outline-[#8d45ad] transition-[transform,box-shadow] duration-150 hover:-translate-y-[2px] focus-visible:ring-2 focus-visible:ring-ph-purple"
     >
       <ClientTile client={tile.client} size={42} />
       <span className="flex min-w-0 flex-1 flex-col">
@@ -153,7 +153,7 @@ function QuietTile(props: TileProps) {
   return (
     <div
       {...shell(props)}
-      className="flex cursor-pointer flex-col gap-1 rounded-[6px] bg-white px-[10px] py-2 text-[#1f2020] shadow-[0_1px_2px_rgba(0,0,0,0.06)] outline-none hover:shadow-[0_2px_8px_rgba(0,0,0,0.1)] focus-visible:ring-2 focus-visible:ring-ph-purple"
+      className="flex cursor-pointer flex-col gap-1 rounded-[6px] bg-white px-[10px] py-2 text-[#1f2020] shadow-[0_1px_2px_rgba(0,0,0,0.06)] outline-none hover:shadow-[0_2px_8px_rgba(0,0,0,0.1)] hover:outline hover:outline-2 hover:outline-[#6a6b6d] transition-[transform,box-shadow] duration-150 hover:-translate-y-[2px] focus-visible:ring-2 focus-visible:ring-ph-purple"
     >
       <span className="flex items-center gap-1.5 text-xs font-semibold text-[#6a6b6d]">
         <span className="h-2 w-2 rounded-full" style={{ background: clientColour(tile.client) }} />
