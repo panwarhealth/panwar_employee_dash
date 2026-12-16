@@ -18,11 +18,13 @@ type Tab = 'comments' | 'checklist' | 'details' | 'financials' | 'settings';
 export function CardModal({
   cardId,
   commentId,
+  isNew,
   onClose,
   onTag,
 }: {
   cardId: string;
   commentId?: string;
+  isNew: boolean;
   onClose: () => void;
   onTag: (tag: string) => void;
 }) {
@@ -58,7 +60,7 @@ export function CardModal({
       onMouseDown={onClose}
     >
       {card.data && seenAt !== undefined ? (
-        <CardBody card={card.data} seenAt={seenAt} commentId={commentId} onClose={onClose} onTag={onTag} />
+        <CardBody card={card.data} seenAt={seenAt} commentId={commentId} isNew={isNew} onClose={onClose} onTag={onTag} />
       ) : (
         <div
           role="dialog"
@@ -91,18 +93,20 @@ function CardBody({
   card,
   seenAt,
   commentId,
+  isNew,
   onClose,
   onTag,
 }: {
   card: JbCard;
   seenAt: string | null;
   commentId?: string;
+  isNew: boolean;
   onClose: () => void;
   onTag: (tag: string) => void;
 }) {
   const board = useBoard().data;
   const feed = useFeed(card.id);
-  const [tab, setTab] = useState<Tab>('comments');
+  const [tab, setTab] = useState<Tab>(isNew ? 'details' : 'comments');
   const [notice, setNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const move = useJbMutation((listId: string) => moveCard(card.id, listId, 0));

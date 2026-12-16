@@ -52,6 +52,11 @@ function BoardPage() {
   }, [searchText, q, navigate]);
 
   const openCard = (id: string) => void navigate({ search: (s) => ({ ...s, card: id, comment: undefined }) });
+  const [created, setCreated] = useState<string | null>(null);
+  const openCreated = (id: string) => {
+    setCreated(id);
+    openCard(id);
+  };
   const closeCard = () => void navigate({ search: (s) => ({ ...s, card: undefined, comment: undefined }) });
   const showTag = (tag: string) => {
     setSearchText(tag);
@@ -124,9 +129,10 @@ function BoardPage() {
             look={look}
             search={q ? { text: tag?.name ?? q, isTag: !!tag } : null}
             onOpen={openCard}
+            onCreated={openCreated}
           />
         ))}
-      {search.card && <CardModal key={search.card} cardId={search.card} commentId={search.comment} onClose={closeCard} onTag={showTag} />}
+      {search.card && <CardModal key={search.card} cardId={search.card} commentId={search.comment} isNew={search.card === created} onClose={closeCard} onTag={showTag} />}
     </div>
   );
 }

@@ -19,12 +19,14 @@ export function BoardLists({
   look,
   search,
   onOpen,
+  onCreated,
 }: {
   board: JbBoard;
   tiles: JbTile[];
   look: JbLook;
   search: { text: string; isTag: boolean } | null;
   onOpen: (cardId: string) => void;
+  onCreated: (cardId: string) => void;
 }) {
   const queryClient = useQueryClient();
   const [dragId, setDragId] = useState<string | null>(null);
@@ -158,6 +160,7 @@ export function BoardLists({
             composing={composing === list.id}
             onComposing={setComposing}
             onOpen={onOpen}
+            onCreated={onCreated}
             onStartDrag={search ? undefined : startDrag}
             onOverTile={overTile}
             onOverList={overList}
@@ -184,6 +187,7 @@ const ListColumn = memo(function ListColumn({
   composing,
   onComposing,
   onOpen,
+  onCreated,
   onStartDrag,
   onOverTile,
   onOverList,
@@ -202,6 +206,7 @@ const ListColumn = memo(function ListColumn({
   composing: boolean;
   onComposing: (listId: string | null) => void;
   onOpen: (cardId: string) => void;
+  onCreated: (cardId: string) => void;
   onStartDrag?: (e: DragEvent, tile: JbTile, listId: string) => void;
   onOverTile: (e: DragEvent, listId: string, tile: JbTile) => void;
   onOverList: (e: DragEvent, listId: string) => void;
@@ -271,7 +276,7 @@ const ListColumn = memo(function ListColumn({
           quiet={quiet}
           open={composing}
           onOpenChange={(open) => onComposing(open ? list.id : null)}
-          onCreated={onOpen}
+          onCreated={onCreated}
         />
       )}
     </section>
