@@ -225,7 +225,7 @@ function MeColumn({
               return (
                 <div
                   key={t.id}
-                  className={cn(t.id === dragId && 'opacity-75')}
+                  className={cn(t.id === dragId && 'opacity-40')}
                   onDragEnd={() => {
                     setDragId(null);
                     setDrop(null);

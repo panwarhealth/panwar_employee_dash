@@ -244,7 +244,7 @@ const ListColumn = memo(function ListColumn({
             <div
               data-nopan
               key={`${tile.id}-${list.id}`}
-              className={cn(tile.id === dragId && 'opacity-75')}
+              className={cn(tile.id === dragId && 'opacity-40')}
               onDragEnd={onEndDrag}
             >
               {isOriginal && dropIndex === originalIndex && <DropLine />}
