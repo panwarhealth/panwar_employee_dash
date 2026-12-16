@@ -47,20 +47,16 @@ export function CommentsTab({
   const items: Item[] = [
     ...(feed.data?.comments ?? []).map((c) => ({ kind: 'comment' as const, at: c.createdAt, comment: c })),
     ...(showActivity ? (feed.data?.activity ?? []) : []).map((a) => ({ kind: 'activity' as const, ...a })),
-  ].sort((a, b) => a.at.localeCompare(b.at));
+  ].sort((a, b) => b.at.localeCompare(a.at));
 
-  const firstFresh = items.findIndex(
-    (i) => i.kind === 'comment' && i.comment.personId !== meId && (!seenAt || i.comment.createdAt > seenAt),
-  );
+  const isFresh = (i: Item) => i.kind === 'comment' && i.comment.personId !== meId && (!seenAt || i.comment.createdAt > seenAt);
+  const lastFresh = items.reduce((last, item, index) => (isFresh(item) ? index : last), -1);
 
   useEffect(() => {
     if (scrolled.current || !feed.data || !scroller.current) return;
     scrolled.current = true;
-    const target = commentId
-      ? scroller.current.querySelector(`[data-comment="${commentId}"]`)
-      : scroller.current.querySelector('[data-marker]');
+    const target = commentId ? scroller.current.querySelector(`[data-comment="${commentId}"]`) : null;
     if (target) target.scrollIntoView({ block: 'center' });
-    else scroller.current.scrollTop = scroller.current.scrollHeight;
   }, [feed.data, commentId]);
 
   return (
@@ -75,19 +71,31 @@ export function CommentsTab({
           {showActivity ? 'Hide activity' : 'Show activity'}
         </button>
       </div>
+      <div className="mb-3 flex-none">
+        <CommentBox
+          cardId={card.id}
+          submitLabel="Send"
+          pending={add.isPending}
+          focusKey={reply}
+          onSubmit={(data, reset) =>
+            add.mutate(data, {
+              onSuccess: () => {
+                reset();
+                requestAnimationFrame(() => {
+                  if (scroller.current) scroller.current.scrollTop = 0;
+                });
+              },
+            })
+          }
+        />
+        {add.isError && <p className="mt-1.5 text-[13px] text-[#a32117]">{errorText(add.error)}</p>}
+      </div>
       <div ref={scroller} className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-3">
         {feed.isLoading && <p className="text-[13px] text-[#6a6b6d]">Loading comments…</p>}
         {feed.isError && <p className="text-[13px] text-[#a32117]">{errorText(feed.error)}</p>}
         {feed.data && items.length === 0 && <p className="text-[13px] text-[#6a6b6d]">No comments yet.</p>}
         {items.map((item, index) => (
           <Fragment key={item.kind === 'comment' ? item.comment.id : item.id}>
-            {index === firstFresh && fresh > 0 && (
-              <div data-marker className="my-2 flex items-center gap-2.5 text-xs font-medium text-ph-purple">
-                <span className="h-0.5 flex-1 bg-ph-purple" />
-                {fresh} new since you last looked
-                <span className="h-0.5 flex-1 bg-ph-purple" />
-              </div>
-            )}
             {item.kind === 'comment' ? (
               <CommentItem
                 cardId={card.id}
@@ -102,26 +110,16 @@ export function CommentsTab({
                 {item.personId ? firstName(people.get(item.personId)?.name ?? 'Someone') : 'Someone'} {item.text}
               </div>
             )}
+            {index === lastFresh && fresh > 0 && (
+              <div data-marker className="my-2 flex items-center gap-2.5 text-xs font-medium text-ph-purple">
+                <span className="h-0.5 flex-1 bg-ph-purple" />
+                {fresh} new above, older below
+                <span className="h-0.5 flex-1 bg-ph-purple" />
+              </div>
+            )}
           </Fragment>
         ))}
       </div>
-      <CommentBox
-        cardId={card.id}
-        submitLabel="Send"
-        pending={add.isPending}
-        focusKey={reply}
-        onSubmit={(data, reset) =>
-          add.mutate(data, {
-            onSuccess: () => {
-              reset();
-              requestAnimationFrame(() => {
-                if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
-              });
-            },
-          })
-        }
-      />
-      {add.isError && <p className="mt-1.5 text-[13px] text-[#a32117]">{errorText(add.error)}</p>}
     </section>
   );
 }
