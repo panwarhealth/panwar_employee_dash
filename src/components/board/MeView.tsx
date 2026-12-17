@@ -1,5 +1,5 @@
 import { useDragGhost } from './DragGhost';
-import { useState, type DragEvent } from 'react';
+import { useCallback, useState, type DragEvent, type MouseEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Kanban } from 'lucide-react';
 import { LOOK, moveCard, tickStep, type JbBoard, type JbDueStep, type JbLook, type JbMe, type JbTile } from '@/api/jobBoard';
@@ -7,7 +7,9 @@ import { errorText, jbKeys, useJbMutation, useMeView } from '@/hooks/useJobBoard
 import { addDays, todayIso } from '@/lib/timesheets';
 import { clientColour, clientName, dayDate, listColour, peopleById, shortDate } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
+import { CardMenu, type CardMenuTarget } from './CardMenu';
 import { CardTile } from './CardTile';
+import { DeleteCardDialog } from './DeleteCardDialog';
 import { StepText } from './bits';
 import { StepPrompt, type PendingPrompt } from './StepPrompt';
 
@@ -28,6 +30,13 @@ export function MeView({ board, look, onOpen }: { board: JbBoard; look: JbLook; 
   const [prompt, setPrompt] = useState<PendingPrompt | null>(null);
   const tick = useJbMutation(({ step }: { step: JbDueStep }) => tickStep(step.id, true));
   const today = todayIso();
+  const [menu, setMenu] = useState<CardMenuTarget | null>(null);
+  const [deleting, setDeleting] = useState<JbTile | null>(null);
+  const openMenu = useCallback((e: MouseEvent, tile: JbTile) => {
+    e.preventDefault();
+    setMenu({ tile, listId: tile.listId, x: e.clientX, y: e.clientY });
+  }, []);
+  const closeMenu = useCallback(() => setMenu(null), []);
 
   if (me.isError) return <p className="px-7 text-sm text-[#a32117]">{errorText(me.error)}</p>;
   if (!me.data) return <p className="px-7 text-sm text-[#6a6b6d]">Loading…</p>;
@@ -121,8 +130,12 @@ export function MeView({ board, look, onOpen }: { board: JbBoard; look: JbLook; 
         {tick.isError && <p className="mt-2 text-[13px] text-[#a32117]">{errorText(tick.error)}</p>}
       </section>
       {columns.map((c) => (
-        <MeColumn key={c.title} board={board} look={look} onOpen={onOpen} {...c} />
+        <MeColumn key={c.title} board={board} look={look} onOpen={onOpen} onMenu={openMenu} {...c} />
       ))}
+      {menu && (
+        <CardMenu target={menu} board={board} tiles={board.cards} onClose={closeMenu} onOpen={onOpen} onDelete={setDeleting} />
+      )}
+      {deleting && <DeleteCardDialog tile={deleting} onClose={() => setDeleting(null)} />}
       {prompt && <StepPrompt prompt={prompt} onClose={() => setPrompt(null)} />}
     </div>
   );
@@ -132,6 +145,7 @@ function MeColumn({
   board,
   look,
   onOpen,
+  onMenu,
   title,
   note,
   colour,
@@ -141,6 +155,7 @@ function MeColumn({
   board: JbBoard;
   look: JbLook;
   onOpen: (cardId: string) => void;
+  onMenu: (e: MouseEvent, tile: JbTile) => void;
   title: string;
   note: string;
   colour: string;
@@ -226,6 +241,7 @@ function MeColumn({
                 <div
                   key={t.id}
                   className={cn(t.id === dragId && 'opacity-40')}
+                  onContextMenu={(e) => onMenu(e, t)}
                   onDragEnd={() => {
                     setDragId(null);
                     setDrop(null);
