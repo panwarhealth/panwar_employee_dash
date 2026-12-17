@@ -154,7 +154,7 @@ export function SettingsTab({ card, onArchive }: { card: JbCard; onArchive: () =
           note={
             card.archived
               ? 'Restore it to put it back on the board.'
-              : 'Archiving takes the card off the board. Search finds archived cards so you can restore them.'
+              : 'Archived cards can be found through search and restored.'
           }
           control={<GhostButton onClick={onArchive}>{card.archived ? 'Restore card' : 'Archive card'}</GhostButton>}
         />
