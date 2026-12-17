@@ -57,7 +57,7 @@ export function MeView({ board, look, onOpen }: { board: JbBoard; look: JbLook; 
           colour={listColour(0)}
           title="Due from me"
           count={data.due.length}
-          note="All checklist steps assigned to you"
+          note="Your checklist steps that are late or due this week"
         />
         {data.due.length === 0 && <p className={cn('px-1 pb-2 text-[13px]', noteClass(quiet))}>Nothing due this week.</p>}
         {GROUPS.map((g) => {
