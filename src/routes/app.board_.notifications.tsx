@@ -32,8 +32,7 @@ function NotificationSettingsPage() {
 
   return (
     <BoardSubPage>
-      <h1 className="text-xl font-semibold text-[#1f2020]">Manage notifications</h1>
-      <p className="mb-3.5 mt-1 text-[13px] text-[#6a6b6d]">Manage bell and email preferences.</p>
+      <h1 className="mb-3.5 text-xl font-semibold text-[#1f2020]">Manage notifications</h1>
       {settings.error && <p className="text-[#a32117]">{errorText(settings.error)}</p>}
       {settings.data && (
         <div className="max-w-[704px] overflow-hidden rounded-[12px] border border-[#e7e6eb] bg-white">
@@ -60,7 +59,7 @@ function NotificationSettingsPage() {
               </div>
             );
           })}
-          <p className="px-[18px] py-3 text-[13px] text-[#6a6b6d]">Sent once if unopened after two hours. Self-changes are not emailed.</p>
+          <p className="px-[18px] py-3 text-[13px] text-[#6a6b6d]">An email is sent once, and only if the notification is still unopened after two hours. You are not emailed about your own changes.</p>
         </div>
       )}
       {save.error && <p className="mt-2 text-[13px] text-[#a32117]">{errorText(save.error)}</p>}
