@@ -59,7 +59,7 @@ function NotificationSettingsPage() {
               </div>
             );
           })}
-          <p className="px-[18px] py-3 text-[13px] text-[#6a6b6d]">An email is sent once, and only if the notification is still unopened after two hours. You are not emailed about your own changes.</p>
+          <p className="px-[18px] py-3 text-[13px] text-[#6a6b6d]">An email is sent once, and only if the notification is still unopened after two hours.</p>
         </div>
       )}
       {save.error && <p className="mt-2 text-[13px] text-[#a32117]">{errorText(save.error)}</p>}
