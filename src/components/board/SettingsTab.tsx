@@ -84,7 +84,7 @@ export function SettingsTab({ card, onArchive }: { card: JbCard; onArchive: () =
           note={
             card.isPrivate
               ? 'Only these people can see this card. Admins see every card.'
-              : 'Only chosen people can see this card. Admins see every card.'
+              : 'A private card is visible only to the people you choose and to administrators.'
           }
           control={<Toggle label="Private" on={card.isPrivate} disabled={priv.isPending} onChange={(on) => priv.mutate(on)} />}
         />
