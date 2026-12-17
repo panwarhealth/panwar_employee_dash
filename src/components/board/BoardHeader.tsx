@@ -73,7 +73,7 @@ export function BoardHeader({
       <div className="flex items-center gap-3.5">
         <button
           type="button"
-          onClick={() => router.history.back()}
+          onClick={() => void router.navigate({ to: router.state.location.pathname === '/app/board' ? '/app' : '/app/board' })}
           className={cn(roundButton(dark), 'hidden w-auto gap-1.5 px-4 text-[13px] font-medium md:flex')}
         >
           <ArrowLeft className="h-3.5 w-3.5" />
