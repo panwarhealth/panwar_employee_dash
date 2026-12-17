@@ -4,6 +4,7 @@ import { Link2, Lock, X } from 'lucide-react';
 import { addLink, addTag, editCard, linkHref, removeLink, removeTag, type JbCard } from '@/api/jobBoard';
 import { errorText, useClients, useJbMutation, useTags } from '@/hooks/useJobBoard';
 import { longDate } from '@/lib/jobBoard';
+import { cn } from '@/lib/utils';
 import { ClientTile, GhostButton } from './bits';
 
 const field = 'flex h-[38px] items-center gap-2 rounded-[8px] px-[11px] text-sm font-medium text-[#1f2020] whitespace-nowrap';
@@ -147,9 +148,11 @@ function TagBox({ card, onTag }: { card: JbCard; onTag: (tag: string) => void })
               </small>
             </button>
           ))}
-          <div className="border-t border-[#e7e6eb] px-3 py-[9px] text-xs text-[#6a6b6d]">
-            Click a tag to add it. No match? Press Enter to create a new tag.
-          </div>
+          {!matches.some((m) => m.name.toLowerCase() === typed) && (
+            <div className={cn('px-3 py-[9px] text-xs text-[#6a6b6d]', matches.length > 0 && 'border-t border-[#e7e6eb]')}>
+              Press Enter to create this tag.
+            </div>
+          )}
         </div>
       )}
       {(add.error ?? remove.error) && <p className="mt-1 text-[13px] text-[#a32117]">{errorText(add.error ?? remove.error)}</p>}
