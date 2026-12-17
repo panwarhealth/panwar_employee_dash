@@ -56,6 +56,7 @@ export interface JbBoard {
   lists: JbList[];
   cards: JbTile[];
   people: JbPerson[];
+  holidays: string[];
 }
 
 export interface JbStep {

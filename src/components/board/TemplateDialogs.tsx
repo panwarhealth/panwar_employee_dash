@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, CheckSquare, ChevronRight, X } from 'lucide-react';
 import { applyTemplate, saveTemplateFromCard, type JbStep, type JbTemplate } from '@/api/jobBoard';
-import { errorText, useJbMutation, useTemplates } from '@/hooks/useJobBoard';
+import { errorText, useBoard, useJbMutation, useTemplates } from '@/hooks/useJobBoard';
 import { dayDate, daysWord, firstName, stepGaps, stepsWord, templateDates, workingDaysWord } from '@/lib/jobBoard';
 import { todayIso } from '@/lib/timesheets';
 import { GhostButton } from './bits';
@@ -50,6 +50,7 @@ const primary = 'rounded-full bg-ph-purple px-5 py-2 text-sm font-medium text-wh
 
 export function AddFromTemplateDialog({ cardId, onClose }: { cardId: string; onClose: () => void }) {
   const templates = useTemplates();
+  const holidays = new Set(useBoard().data?.holidays ?? []);
   const [search, setSearch] = useState('');
   const [picked, setPicked] = useState<JbTemplate | null>(null);
   const [start, setStart] = useState(todayIso());
@@ -97,6 +98,7 @@ export function AddFromTemplateDialog({ cardId, onClose }: { cardId: string; onC
   const dates = templateDates(
     start,
     picked.steps.map((s) => s.gapDays),
+    holidays,
   );
   return (
     <Dialog
@@ -144,7 +146,7 @@ export function SaveTemplateDialog({ cardId, steps, onClose }: { cardId: string;
   const [name, setName] = useState('');
   const save = useJbMutation((n: string) => saveTemplateFromCard(cardId, n));
   const ordered = [...steps].sort((a, b) => a.sortOrder - b.sortOrder);
-  const gaps = stepGaps(ordered);
+  const gaps = stepGaps(ordered, new Set(useBoard().data?.holidays ?? []));
 
   return (
     <Dialog

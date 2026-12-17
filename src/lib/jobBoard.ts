@@ -116,37 +116,43 @@ export const peopleById = (people: JbPerson[]) => new Map(people.map((p) => [p.i
 export const pickable = (people: JbPerson[]) =>
   people.filter((p) => p.hasAccess || p.isContractor).sort((a, b) => a.name.localeCompare(b.name));
 
-const isWorkday = (iso: string) => {
+const isWorkday = (iso: string, holidays: ReadonlySet<string>) => {
   const day = fromIso(iso).getDay();
-  return day !== 0 && day !== 6;
+  return day !== 0 && day !== 6 && !holidays.has(iso);
 };
 
-export const addWorkdays = (iso: string, days: number) => {
+const addWorkdays = (iso: string, days: number, holidays: ReadonlySet<string>) => {
   let date = iso;
   for (let left = days; left > 0; ) {
     date = addDays(date, 1);
-    if (isWorkday(date)) left--;
+    if (isWorkday(date, holidays)) left--;
   }
   return date;
 };
 
-export const workdaysBetween = (from: string, to: string) => {
+const workdaysBetween = (from: string, to: string, holidays: ReadonlySet<string>) => {
   let count = 0;
-  for (let d = addDays(from, 1); d <= to; d = addDays(d, 1)) if (isWorkday(d)) count++;
+  for (let d = addDays(from, 1); d <= to; d = addDays(d, 1)) if (isWorkday(d, holidays)) count++;
   return count;
 };
 
-export const templateDates = (start: string, gaps: number[]) => {
+export const templateDates = (start: string, gaps: number[], holidays: ReadonlySet<string>) => {
   const dates: string[] = [];
   for (const gap of gaps)
-    dates.push(dates.length === 0 ? (isWorkday(start) ? start : addWorkdays(start, 1)) : addWorkdays(dates[dates.length - 1]!, gap));
+    dates.push(
+      dates.length === 0
+        ? isWorkday(start, holidays)
+          ? start
+          : addWorkdays(start, 1, holidays)
+        : addWorkdays(dates[dates.length - 1]!, gap, holidays),
+    );
   return dates;
 };
 
-export const stepGaps = (steps: { dueDate: string | null }[]) => {
+export const stepGaps = (steps: { dueDate: string | null }[], holidays: ReadonlySet<string>) => {
   let previous: string | null = null;
   return steps.map((step) => {
-    const gap = previous && step.dueDate ? Math.max(0, workdaysBetween(previous, step.dueDate)) : 0;
+    const gap = previous && step.dueDate ? Math.max(0, workdaysBetween(previous, step.dueDate, holidays)) : 0;
     previous = step.dueDate ?? previous;
     return gap;
   });
