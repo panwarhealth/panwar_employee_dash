@@ -127,7 +127,7 @@ export function CardMenu({
           >
             Open card
           </Item>
-          <Item onClick={() => void openFolder()}>Open job folder</Item>
+          {tile.code && <Item onClick={() => void openFolder()}>Open job folder</Item>}
           <Item onClick={() => void copyLink()}>Copy link</Item>
           <Divider />
           <Item onClick={() => setPicking(true)}>
