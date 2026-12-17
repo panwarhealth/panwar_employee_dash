@@ -124,12 +124,97 @@ export function CommentsTab({
   );
 }
 
+const EMOJI_CODES: Record<string, string> = {
+  'smile': '😄',
+  'thumbsup': '👍',
+  '+1': '👍',
+  'heart': '❤️',
+  'pray': '🙏',
+  'laughing': '😆',
+  'joy': '😂',
+  'facepalm': '🤦',
+  'kissing_heart': '😘',
+  'grimacing': '😬',
+  'grin': '😁',
+  'grinning': '😀',
+  'smiley': '😃',
+  'sweat_smile': '😅',
+  'star2': '🌟',
+  'heart_eyes': '😍',
+  'wink': '😉',
+  'confused': '😕',
+  'blush': '😊',
+  'full_moon': '🌕',
+  'ok_hand': '👌',
+  'frowning': '😦',
+  'sunglasses': '😎',
+  'purple_heart': '💜',
+  'tada': '🎉',
+  'star': '⭐',
+  'blue_heart': '💙',
+  'scream': '😱',
+  'sparkling_heart': '💖',
+  'weary': '😩',
+  'dizzy_face': '😵',
+  'smile_cat': '😸',
+  'expressionless': '😑',
+  'sob': '😭',
+  'tired_face': '😫',
+  'unamused': '😒',
+  'stuck_out_tongue_winking_eye': '😜',
+  'cry': '😢',
+  'skull': '💀',
+  'hearts': '♥️',
+  'astonished': '😲',
+  'warning': '⚠️',
+  'clap': '👏',
+  'christmas_tree': '🎄',
+  'sweat_drops': '💦',
+  'boom': '💥',
+  'anguished': '😧',
+  'two_hearts': '💕',
+  'heartpulse': '💗',
+  'kiss': '💋',
+  'heart_eyes_cat': '😻',
+  'kissing_closed_eyes': '😚',
+  'hammer': '🔨',
+  'fireworks': '🎆',
+  'love_letter': '💌',
+  'phone': '☎️',
+  'disappointed_relieved': '😥',
+  'rage': '😡',
+  'worried': '😟',
+  'sleepy': '😪',
+  'construction': '🚧',
+  'angry': '😠',
+};
+
+const LINK = /(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)\]])/g;
+
+function rich(text: string, key: string): ReactNode[] {
+  return text.split(LINK).map((part, i) =>
+    i % 2 === 1 ? (
+      <a
+        key={`${key}-${i}`}
+        href={part}
+        target="_blank"
+        rel="noreferrer"
+        className="text-ph-purple underline decoration-ph-purple/40 underline-offset-2 hover:decoration-ph-purple"
+      >
+        {part}
+      </a>
+    ) : (
+      part.replace(/:([a-z0-9_+-]+):/g, (whole, code: string) => EMOJI_CODES[code] ?? whole)
+    ),
+  );
+}
+
 function Body({ comment, people }: { comment: JbComment; people: Map<string, JbPerson> }) {
   const names = comment.mentionIds
     .map((id) => people.get(id))
     .filter((p): p is JbPerson => !!p)
     .map((p) => `@${firstName(p.name)}`);
-  if (names.length === 0) return <>{comment.body}</>;
+  if (names.length === 0) return <>{rich(comment.body, 'b')}</>;
   const pattern = new RegExp(`(${names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g');
   const parts: ReactNode[] = comment.body.split(pattern).map((part, i) =>
     names.includes(part) ? (
@@ -137,7 +222,7 @@ function Body({ comment, people }: { comment: JbComment; people: Map<string, JbP
         {part}
       </span>
     ) : (
-      part
+      <Fragment key={i}>{rich(part, String(i))}</Fragment>
     ),
   );
   return <>{parts}</>;
@@ -281,7 +366,7 @@ function CommentItem({
               </>
             )}
             {reacting && (
-              <span className="absolute left-0 top-full z-10 mt-1 flex gap-1 rounded-full border border-[#e7e6eb] bg-white px-2 py-1 shadow-lg">
+              <span className="absolute left-0 top-full z-10 mt-2 flex gap-1 rounded-full border border-[#e7e6eb] bg-white px-2 py-1 shadow-lg">
                 {EMOJIS.map((e) => (
                   <button
                     key={e}

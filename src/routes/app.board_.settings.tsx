@@ -28,6 +28,7 @@ function BoardSettingsPage() {
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [problem, setProblem] = useState('');
   const [saved, setSaved] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
 
   useEffect(() => {
     if (lists.data && rows === null) setRows(toRows(lists.data));
@@ -163,8 +164,13 @@ function BoardSettingsPage() {
             </button>
             {archived.length > 0 && (
               <div className="mt-5 border-t border-[#e7e6eb] pt-3.5">
-                <h3 className="mb-1.5 text-[13px] font-semibold text-[#1f2020]">Archived lists</h3>
-                {archived.map((row) => (
+                <div className="mb-1.5 flex items-center gap-3">
+                  <h3 className="text-[13px] font-semibold text-[#1f2020]">Archived lists ({archived.length})</h3>
+                  <button type="button" onClick={() => setShowArchived((s) => !s)} className="text-[13px] font-medium text-ph-purple">
+                    {showArchived ? 'Hide' : 'Show'}
+                  </button>
+                </div>
+                {showArchived && archived.map((row) => (
                   <div key={row.key} className="flex items-center gap-2.5 py-1.5 text-[13px]">
                     <span className="min-w-0 flex-1 truncate text-[#4a4b4d]">{row.name}</span>
                     <span className="text-[#6a6b6d]">{cardsWord(row.cards)}</span>
