@@ -221,7 +221,7 @@ function Editor({ start, onSaved, onDeleted }: { start: Draft; onSaved: (t: JbTe
             </button>
           ))}
         <span className="flex-1" />
-        <span className="text-[13px] text-[#6a6b6d]">Changes only affect cards that add it from now on.</span>
+        <span className="text-[13px] text-[#6a6b6d]">Saving does not change cards that have already used this template.</span>
         <button
           type="button"
           disabled={save.isPending}
