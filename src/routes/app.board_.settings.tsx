@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { saveLists, type JbAdminList, type JbListDraft } from '@/api/jobBoard';
 import { errorText, useAdminLists, useBoard, useJbMutation } from '@/hooks/useJobBoard';
 import { BoardSubPage } from '@/components/board/BoardSubPage';
+import { DeletedCards } from '@/components/board/DeletedCards';
 import { pickable, BOARD_SHELL_THEME } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
 
@@ -183,6 +184,7 @@ function BoardSettingsPage() {
               {save.isPending ? 'Saving…' : 'Save'}
             </button>
           </div>
+          <DeletedCards />
         </>
       )}
     </BoardSubPage>

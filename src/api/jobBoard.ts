@@ -348,6 +348,17 @@ export const moveCard = (id: string, listId: string, index: number) =>
   apiFetch<void>(`${card(id)}/position`, { method: 'PUT', body: { listId, index } });
 export const archiveCard = (id: string, archived: boolean) =>
   apiFetch<void>(`${card(id)}/archived`, { method: 'PUT', body: { archived } });
+export const deleteCard = (id: string) => apiFetch<void>(card(id), { method: 'DELETE' });
+export interface JbDeletedCard {
+  id: string;
+  code: string | null;
+  title: string;
+  listName: string;
+  deletedAt: string;
+  deletedBy: string | null;
+}
+export const getDeletedCards = () => apiFetch<{ cards: JbDeletedCard[] }>('/jb/deleted-cards').then((r) => r.cards);
+export const restoreCard = (id: string) => apiFetch<void>(`/jb/deleted-cards/${id}/restore`, { method: 'PUT' });
 export const markSeen = (id: string) => apiFetch<void>(`${card(id)}/seen`, { method: 'PUT' });
 
 export const addStep = (cardId: string, body: JbStepWrite) =>

@@ -5,7 +5,9 @@ import { LOOK, createCard, moveCard, type JbBoard, type JbList, type JbLook, typ
 import { errorText, jbKeys, useJbMutation } from '@/hooks/useJobBoard';
 import { listColour, peopleById, tilesInList } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
+import { CardMenu, type CardMenuTarget } from './CardMenu';
 import { CardTile } from './CardTile';
+import { DeleteCardDialog } from './DeleteCardDialog';
 import { useDragGhost } from './DragGhost';
 
 interface Drop {
@@ -32,6 +34,13 @@ export function BoardLists({
   const [dragId, setDragId] = useState<string | null>(null);
   const [drop, setDrop] = useState<Drop | null>(null);
   const [composing, setComposing] = useState<string | null>(null);
+  const [menu, setMenu] = useState<CardMenuTarget | null>(null);
+  const [deleting, setDeleting] = useState<JbTile | null>(null);
+  const openMenu = useCallback((e: MouseEvent, tile: JbTile, listId: string) => {
+    e.preventDefault();
+    setMenu({ tile, listId, x: e.clientX, y: e.clientY });
+  }, []);
+  const closeMenu = useCallback(() => setMenu(null), []);
   const ghost = useDragGhost();
   const lists = useMemo(() => new Map(board.lists.map((l) => [l.id, l])), [board.lists]);
   const people = useMemo(() => peopleById(board.people), [board.people]);
@@ -161,6 +170,7 @@ export function BoardLists({
             onComposing={setComposing}
             onOpen={onOpen}
             onCreated={onCreated}
+            onMenu={openMenu}
             onStartDrag={search ? undefined : startDrag}
             onOverTile={overTile}
             onOverList={overList}
@@ -170,6 +180,10 @@ export function BoardLists({
         );
       })}
       {ghost.layer}
+      {menu && (
+        <CardMenu target={menu} board={board} tiles={board.cards} onClose={closeMenu} onOpen={onOpen} onDelete={setDeleting} />
+      )}
+      {deleting && <DeleteCardDialog tile={deleting} onClose={() => setDeleting(null)} />}
     </div>
   );
 }
@@ -188,6 +202,7 @@ const ListColumn = memo(function ListColumn({
   onComposing,
   onOpen,
   onCreated,
+  onMenu,
   onStartDrag,
   onOverTile,
   onOverList,
@@ -207,6 +222,7 @@ const ListColumn = memo(function ListColumn({
   onComposing: (listId: string | null) => void;
   onOpen: (cardId: string) => void;
   onCreated: (cardId: string) => void;
+  onMenu: (e: MouseEvent, tile: JbTile, listId: string) => void;
   onStartDrag?: (e: DragEvent, tile: JbTile, listId: string) => void;
   onOverTile: (e: DragEvent, listId: string, tile: JbTile) => void;
   onOverList: (e: DragEvent, listId: string) => void;
@@ -251,6 +267,7 @@ const ListColumn = memo(function ListColumn({
               key={`${tile.id}-${list.id}`}
               className={cn(tile.id === dragId && 'opacity-40')}
               onDragEnd={onEndDrag}
+              onContextMenu={(e) => onMenu(e, tile, list.id)}
             >
               {isOriginal && dropIndex === originalIndex && <DropLine />}
               <CardTile
