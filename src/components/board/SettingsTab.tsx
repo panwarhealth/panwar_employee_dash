@@ -97,7 +97,7 @@ export function SettingsTab({ card, onArchive }: { card: JbCard; onArchive: () =
           </div>
         )}
         <Rule />
-        <Row title="Mirrors" note="Show this card in other lists too. A mirror opens this card. The original stays in its own list." />
+        <Row title="Mirrors" note="Mirrors let this card appear in more than one list." />
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
           {card.mirrorListIds.map((id) => {
             const list = board?.lists.find((l) => l.id === id);
