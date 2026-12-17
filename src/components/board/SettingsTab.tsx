@@ -30,7 +30,7 @@ function Row({ title, note, control, off }: { title: string; note: string; contr
     <div className={cn('flex items-start gap-3', off && 'opacity-45')}>
       <span className="flex-1">
         <b className="text-sm font-semibold text-[#1f2020]">{title}</b>
-        <small className="mt-0.5 block max-w-[640px] text-xs text-[#6a6b6d]">{note}</small>
+        {note && <small className="mt-0.5 block max-w-[640px] text-xs text-[#6a6b6d]">{note}</small>}
       </span>
       {control}
     </div>
@@ -67,7 +67,7 @@ export function SettingsTab({ card, onArchive }: { card: JbCard; onArchive: () =
         <Rule />
         <Row
           title="Sync checklist with Justin's scheduler"
-          note={card.job ? 'Steps, people and due dates stay the same in both.' : 'Link a Justin job first.'}
+          note={card.job ? '' : 'Link a Justin job first.'}
           off={!card.job}
           control={
             <Toggle
