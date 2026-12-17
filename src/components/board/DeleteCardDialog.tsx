@@ -29,8 +29,7 @@ export function DeleteCardDialog({ tile, onClose }: { tile: JbTile; onClose: () 
         <div className="px-6 py-[18px] text-sm text-[#1f2020]">
           <p className="font-medium">{label}</p>
           <p className="mt-2.5 text-[#4a4b4d]">
-            This card will be removed from the board, the lists and search for everyone. Its comments, checklist and links
-            are kept, and a job board admin can restore the card from the board settings. The Justin job and the
+            This card will be removed from the board, the lists and search for everyone. The Justin job and the
             SharePoint folder are not affected.
           </p>
           <label className="mt-4 block text-[13px] font-medium text-[#1f2020]">
