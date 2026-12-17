@@ -438,6 +438,7 @@ export const ts = {
     ),
   colorLabels: () => apiFetch<{ labels: ColorLabel[] }>('/ts/color-labels').then((r) => r.labels),
   createJob: (body: JobBody) => apiFetch<JobDetail>('/ts/jobs', { method: 'POST', body }),
+  createJobFolder: (id: string) => apiFetch<{ url: string }>(`/ts/jobs/${id}/folder`, { method: 'POST' }),
   updateJob: (id: string, body: JobBody) =>
     apiFetch<JobDetail>(`/ts/jobs/${id}`, { method: 'PUT', body }),
   setJobArchived: (id: string, archived: boolean) =>

@@ -37,6 +37,8 @@ export function JobForm({
   const [color, setColor] = useState(src?.color ?? '');
   const colorLabels = useQuery({ queryKey: ['ts', 'color-labels'], queryFn: ts.colorLabels });
   const [createCard, setCreateCard] = useState(true);
+  const [createFolder, setCreateFolder] = useState(true);
+  const [folderFailed, setFolderFailed] = useState<{ job: JobDetail; message: string } | null>(null);
   const [quote, setQuote] = useState(job?.quoteNumber ?? '');
   const [po, setPo] = useState(job?.poNumber ?? '');
   const [invoice, setInvoice] = useState(job?.invoiceNumber ?? '');
@@ -86,7 +88,7 @@ export function JobForm({
   }, [job, copyOf, next.data]);
 
   const save = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const body = {
         clientId,
         code,
@@ -107,11 +109,20 @@ export function JobForm({
         invoiceNumber: invoice.trim() || null,
         createCard: !job && createCard,
       };
-      return job ? ts.updateJob(job.id, body) : ts.createJob(body);
+      if (job) return { saved: await ts.updateJob(job.id, body), folderError: null };
+      const saved = await ts.createJob(body);
+      const folderError = createFolder
+        ? await ts.createJobFolder(saved.id).then(
+            () => null,
+            (e: unknown) => errorText(e),
+          )
+        : null;
+      return { saved, folderError };
     },
-    onSuccess: (saved) => {
+    onSuccess: ({ saved, folderError }) => {
       queryClient.invalidateQueries({ queryKey: ['ts'] });
-      onSaved(saved);
+      if (folderError) setFolderFailed({ job: saved, message: folderError });
+      else onSaved(saved);
     },
   });
 
@@ -216,6 +227,19 @@ export function JobForm({
             </label>
           )}
         </div>
+        {!job && (
+          <div className="nfr">
+            <label>SharePoint</label>
+            <label className="ck2">
+              <input
+                type="checkbox"
+                checked={createFolder}
+                onChange={(e) => setCreateFolder(e.target.checked)}
+              />{' '}
+              Create the job folder in SharePoint with the standard subfolders
+            </label>
+          </div>
+        )}
         <div className="nfr">
           <label>Colour</label>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -428,15 +452,27 @@ export function JobForm({
         </div>
       </div>
       {save.error && <p className="err">{errorText(save.error)}</p>}
+      {folderFailed && (
+        <p className="err">
+          The job was saved, but its SharePoint folder could not be created. {folderFailed.message} The
+          folder can be created from the job's card on the job board, or directly in SharePoint.
+        </p>
+      )}
       <div className="wfoot">
-        <button
-          type="button"
-          className="primary"
-          disabled={save.isPending || !clientId}
-          onClick={() => save.mutate()}
-        >
-          Save job
-        </button>
+        {folderFailed ? (
+          <button type="button" className="primary" onClick={() => onSaved(folderFailed.job)}>
+            Continue to the job
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="primary"
+            disabled={save.isPending || !clientId}
+            onClick={() => save.mutate()}
+          >
+            Save job
+          </button>
+        )}
         <button type="button" className="btn" onClick={onCancel}>
           Cancel
         </button>

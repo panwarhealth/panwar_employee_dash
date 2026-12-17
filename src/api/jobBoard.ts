@@ -402,6 +402,8 @@ export const getFinancials = (cardId: string) => apiFetch<JbFinancials>(`${card(
 export const getFolder = (cardId: string, path?: string) =>
   apiFetch<JbFolder>(`${card(cardId)}/folder${path ? `?path=${encodeURIComponent(path)}` : ''}`);
 
+export const createFolder = (cardId: string) => apiFetch<JbFolder>(`${card(cardId)}/folder`, { method: 'POST' });
+
 export const getTemplates = () => apiFetch<{ templates: JbTemplate[] }>('/jb/templates').then((r) => r.templates);
 export const saveTemplateFromCard = (cardId: string, name: string) =>
   apiFetch<JbTemplate>(`${card(cardId)}/save-template`, { method: 'POST', body: { name } });

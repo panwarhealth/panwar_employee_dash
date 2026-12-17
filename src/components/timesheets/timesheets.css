@@ -1143,11 +1143,11 @@
 .ts .nf .nfr:last-child {
   border-bottom: 0;
 }
-.ts .nf .nfr > label {
-  font-weight: 700;
+.ts .nf .nfr > label:first-child {
+  font-weight: 500;
   font-size: 15px;
 }
-.ts .nf .nfr.top > label {
+.ts .nf .nfr.top > label:first-child {
   padding-top: 8px;
 }
 .ts .nf small {
@@ -1183,7 +1183,7 @@
   padding: 5px 10px;
 }
 .ts .nft tr.tot td {
-  font-weight: 700;
+  font-weight: 600;
 }
 .ts .wfoot {
   display: flex;

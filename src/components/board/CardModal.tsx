@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Folder, Link2, X } from 'lucide-react';
 import { ApiError } from '@/api/client';
-import { archiveCard, editCard, getFolder, markSeen, moveCard, type JbCard } from '@/api/jobBoard';
+import { archiveCard, createFolder, editCard, getFolder, markSeen, moveCard, type JbCard } from '@/api/jobBoard';
 import { errorText, useBoard, useCard, useFeed, useJbMutation } from '@/hooks/useJobBoard';
 import { cardUrl, clientName, localDate } from '@/lib/jobBoard';
 import { cn } from '@/lib/utils';
@@ -108,6 +108,8 @@ function CardBody({
   const feed = useFeed(card.id);
   const [tab, setTab] = useState<Tab>(isNew ? 'details' : 'comments');
   const [notice, setNotice] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [noFolder, setNoFolder] = useState(false);
   const [copied, setCopied] = useState(false);
   const move = useJbMutation((listId: string) => moveCard(card.id, listId, 0));
   const archive = useJbMutation((archived: boolean) => archiveCard(card.id, archived));
@@ -118,6 +120,7 @@ function CardBody({
 
   const openFolder = async () => {
     setNotice(null);
+    setNoFolder(false);
     const win = window.open('', '_blank');
     try {
       const folder = await getFolder(card.id);
@@ -126,6 +129,25 @@ function CardBody({
     } catch (e) {
       win?.close();
       setNotice(errorText(e));
+      setNoFolder(e instanceof ApiError && (e.body as { code?: string } | null)?.code === 'no-folder');
+    }
+  };
+
+  const makeFolder = async () => {
+    setCreating(true);
+    const win = window.open('', '_blank');
+    try {
+      const folder = await createFolder(card.id);
+      setNotice(null);
+      setNoFolder(false);
+      if (win) win.location.href = folder.url;
+      else window.open(folder.url, '_blank', 'noopener');
+    } catch (e) {
+      win?.close();
+      setNotice(errorText(e));
+      setNoFolder(false);
+    } finally {
+      setCreating(false);
     }
   };
 
@@ -198,7 +220,16 @@ function CardBody({
               {card.createdInJustin ? 'Created in Justin' : 'Created on the board'}, {localDate(card.createdAt)}
             </span>
           </div>
-          {notice && <p className="mt-1.5 text-[13px] text-[#a32117]">{notice}</p>}
+          {notice && (
+            <p className="mt-2 flex flex-wrap items-center gap-2.5 rounded-[8px] bg-white px-3 py-1.5 text-[13px] text-[#a32117]">
+              {notice}
+              {(noFolder || creating) && (
+                <GhostButton className="h-7" onClick={() => void makeFolder()} disabled={creating}>
+                  {creating ? 'Creating the folder…' : 'Create the folder'}
+                </GhostButton>
+              )}
+            </p>
+          )}
           {move.isError && <p className="mt-1.5 text-[13px] text-[#a32117]">{errorText(move.error)}</p>}
         </div>
         <div className="flex flex-none gap-1.5">
