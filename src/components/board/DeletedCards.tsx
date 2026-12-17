@@ -9,10 +9,7 @@ export function DeletedCards() {
 
   return (
     <section className="mt-3.5 rounded-[12px] border border-[#e7e6eb] bg-white px-[22px] py-5">
-      <h2 className="text-[15px] font-semibold text-[#1f2020]">Deleted cards</h2>
-      <p className="mb-3 text-[13px] text-[#6a6b6d]">
-        A restored card returns to the bottom of the list it was deleted from, with its comments, checklist and links.
-      </p>
+      <h2 className="mb-3 text-[15px] font-semibold text-[#1f2020]">Deleted cards</h2>
       {cards.isLoading && <p className="text-[13px] text-[#6a6b6d]">Loading deleted cards…</p>}
       {cards.error && <p className="text-[13px] text-[#a32117]">{errorText(cards.error)}</p>}
       {restore.error && <p className="mb-2 text-[13px] text-[#a32117]">{errorText(restore.error)}</p>}
