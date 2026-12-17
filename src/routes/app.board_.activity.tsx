@@ -64,10 +64,7 @@ function ActivityPage() {
 
   return (
     <BoardSubPage>
-      <div className="mb-3.5 flex items-baseline gap-2.5">
-        <h1 className="text-xl font-semibold text-[#1f2020]">Activity log</h1>
-        <span className="text-[13px] text-[#6a6b6d]">Complete activity log. Administrator access required.</span>
-      </div>
+      <h1 className="mb-3.5 text-xl font-semibold text-[#1f2020]">Activity log</h1>
       {board.data && !admin ? (
         <p className="text-[#6a6b6d]">Only job board admins can view the activity log.</p>
       ) : (
