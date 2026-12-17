@@ -130,7 +130,7 @@ export function AddFromTemplateDialog({ cardId, onClose }: { cardId: string; onC
         />
       </label>
       <p className="mb-3.5 text-[13px] text-[#6a6b6d]">
-        Due dates fill in from the template, skipping weekends.{dates.length > 0 && ` Last step: ${dayDate(dates[dates.length - 1]!)}.`}
+        Due dates are set from the template.
       </p>
       {picked.steps.map((s, i) => (
         <StepLine key={s.id} text={s.text} right={dates[i] ? dayDate(dates[i]) : ''} />
