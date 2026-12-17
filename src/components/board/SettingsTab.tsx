@@ -129,7 +129,7 @@ export function SettingsTab({ card, onArchive }: { card: JbCard; onArchive: () =
         <Rule />
         <Row
           title={`Followers (${card.followers.length})`}
-          note="People follow automatically while they're on the checklist or the card is in their list, and stop once neither is true. Only admins can add or remove followers."
+          note="People follow automatically while they're on the checklist or the card is in their list, and they automatically unfollow once neither is true. Only admins can add or remove followers."
         />
         <div className="mt-3">
           {card.followers.map((f) => (
