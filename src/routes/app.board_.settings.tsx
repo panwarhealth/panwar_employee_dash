@@ -85,8 +85,13 @@ function BoardSettingsPage() {
       {rows && (
         <>
           <section className="rounded-[12px] border border-[#e7e6eb] bg-white px-[22px] py-5">
-            <h2 className="text-[15px] font-semibold text-[#1f2020]">Lists</h2>
-            <p className="mb-3.5 text-[13px] text-[#6a6b6d]">Give a list a person and cards in it count as with that person.</p>
+            <h2 className="mb-3 text-[15px] font-semibold text-[#1f2020]">Lists</h2>
+            <div className="flex items-center gap-2.5 pb-1 text-xs font-medium text-[#6a6b6d]">
+              <span className="w-[18px]" />
+              <span className="min-w-0 flex-1">List name</span>
+              <span className="w-[170px]">Assigned to</span>
+              <span className="w-[60px]" />
+            </div>
             {active.map((row, i) => {
               const person = row.personId ? people.find((p) => p.id === row.personId) : undefined;
               const leaving = row.archived;
