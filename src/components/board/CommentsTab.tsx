@@ -269,7 +269,7 @@ function CommentItem({
                     <span className="cursor-pointer font-semibold underline" onClick={() => remove.mutate(undefined)}>
                       Delete
                     </span>{' '}
-                    <span className={act} onClick={() => setConfirming(false)}>
+                    <span className={`text-[#6a6b6d] ${act}`} onClick={() => setConfirming(false)}>
                       Cancel
                     </span>
                   </span>

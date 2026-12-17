@@ -46,6 +46,16 @@ export function CommentBox({
   const [browsing, setBrowsing] = useState(false);
   const [focused, setFocused] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
+  const blurTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(blurTimer.current), []);
+
+  useEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight + el.offsetHeight - el.clientHeight, 220)}px`;
+  }, [draft.body, focused, browsing]);
 
   useEffect(() => {
     if (!focusKey) return;
@@ -93,7 +103,10 @@ export function CommentBox({
       const p = people.find((x) => x.id === id);
       return p && body.includes(`@${firstName(p.name)}`);
     });
-    onSubmit({ body, mentionIds, attachments: draft.attachments }, () => setDraft(blank));
+    onSubmit({ body, mentionIds, attachments: draft.attachments }, () => {
+      setDraft(blank);
+      setBrowsing(false);
+    });
   };
 
   const open = !!initial || focused || browsing || draft.body !== '' || draft.attachments.length > 0;
@@ -101,11 +114,17 @@ export function CommentBox({
   return (
     <div
       className="relative flex-none rounded-[10px] border border-[#e7e6eb] bg-white"
-      onFocus={() => setFocused(true)}
+      onFocus={() => {
+        window.clearTimeout(blurTimer.current);
+        setFocused(true);
+      }}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+        if (e.currentTarget.contains(e.relatedTarget)) return;
+        window.clearTimeout(blurTimer.current);
+        blurTimer.current = window.setTimeout(() => setFocused(false), 200);
       }}
     >
+      <div className="relative">
       <textarea
         ref={area}
         rows={initial ? 3 : open ? 2 : 1}
@@ -129,7 +148,7 @@ export function CommentBox({
         )}
       />
       {matches.length > 0 && (
-        <div className="absolute bottom-full left-3 z-20 mb-1 w-64 overflow-hidden rounded-[8px] border border-[#e7e6eb] bg-white shadow-lg">
+        <div className="absolute left-3 top-full z-20 mt-1 w-64 overflow-hidden rounded-[8px] border border-[#e7e6eb] bg-white shadow-lg">
           {matches.map((p) => (
             <button
               key={p.id}
@@ -144,6 +163,7 @@ export function CommentBox({
           ))}
         </div>
       )}
+      </div>
       {draft.attachments.length > 0 && (
         <div className="flex flex-wrap gap-1.5 border-b border-[#e7e6eb] px-3 py-2">
           {draft.attachments.map((a) => (
@@ -220,7 +240,7 @@ function FolderPicker({
   });
 
   return (
-    <div className="absolute bottom-full left-0 z-30 mb-2 w-[420px] overflow-hidden rounded-[12px] border border-[#e7e6eb] bg-white shadow-[0_14px_40px_rgba(20,10,30,0.22)]">
+    <div className="absolute left-0 top-full z-30 mt-2 w-[420px] overflow-hidden rounded-[12px] border border-[#e7e6eb] bg-white shadow-[0_14px_40px_rgba(20,10,30,0.22)]">
       <div className="flex items-center gap-2 border-b border-[#e7e6eb] px-3 py-2.5">
         {path.length > 0 && (
           <button type="button" aria-label="Back" onClick={() => setPath((p) => p.slice(0, -1))} className="text-[#6a6b6d] hover:text-[#1f2020]">

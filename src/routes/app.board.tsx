@@ -97,7 +97,7 @@ function BoardPage() {
       )}
       {!data && board.isLoading && <p className="px-7 text-sm text-[#6a6b6d]">Loading the board…</p>}
       {data && q && (
-        <div className="-mt-2 mb-3.5 flex items-center gap-2.5 px-7 text-sm text-[#2f3030]">
+        <div className={`-mt-2 mb-3.5 flex items-center gap-2.5 px-7 text-sm ${quiet ? 'text-[#2f3030]' : 'text-white'}`}>
           {results.isLoading ? (
             <span>Searching…</span>
           ) : tag ? (
@@ -112,14 +112,14 @@ function BoardPage() {
               Showing {found.length} {found.length === 1 ? 'card' : 'cards'} matching "{q}"
             </span>
           )}
-          <button type="button" onClick={() => setSearchText('')} className="text-[13px] font-medium text-ph-purple underline">
+          <button type="button" onClick={() => setSearchText('')} className={`text-[13px] font-medium underline ${quiet ? 'text-ph-purple' : 'text-white'}`}>
             Clear search
           </button>
         </div>
       )}
       {data &&
         (search.view === 'me' && !q ? (
-          <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-auto">
             <MeView board={data} look={look} onOpen={openCard} />
           </div>
         ) : (

@@ -106,7 +106,7 @@ export function BoardHeader({
             value={searchText}
             onChange={(e) => onSearchText(e.target.value)}
             className={cn(
-              'h-[33px] w-[230px] rounded-full border-0 bg-white/[0.16] px-4 text-[13px] text-white outline-none placeholder:text-white/60 focus:bg-white/25',
+              'h-[33px] w-[230px] rounded-full border-0 bg-white/[0.16] px-4 text-[13px] text-white outline-none placeholder:text-white/60 focus:bg-white/25 [&::-webkit-search-cancel-button]:brightness-0 [&::-webkit-search-cancel-button]:invert',
               searchText && 'font-semibold',
             )}
           />

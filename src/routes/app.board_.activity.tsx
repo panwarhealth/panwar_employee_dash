@@ -123,11 +123,11 @@ function ActivityPage() {
           </div>
           {activity.error && <p className="mb-3 text-[#a32117]">{errorText(activity.error)}</p>}
           <div className="overflow-hidden rounded-[12px] border border-[#e7e6eb] bg-white">
-            <table className="w-full text-left text-[13px]">
+            <table className="w-full table-fixed text-left text-[13px]">
               <thead>
                 <tr className="border-b border-[#e7e6eb] text-xs text-[#4a4b4d]">
-                  <th className="w-[200px] px-3.5 py-3 font-normal">When</th>
-                  <th className="w-[150px] px-3.5 py-3 font-normal">Who</th>
+                  <th className="w-[130px] px-3.5 py-3 font-normal">When</th>
+                  <th className="w-[130px] px-3.5 py-3 font-normal">Who</th>
                   <th className="px-3.5 py-3 font-normal">What</th>
                   <th className="w-[30%] px-3.5 py-3 font-normal">Card</th>
                 </tr>
@@ -174,12 +174,12 @@ function Row({ row, person }: { row: JbLogRow; person: JbPerson | undefined }) {
           <span className="text-[#6a6b6d]">Automatic</span>
         )}
       </td>
-      <td className="px-3.5 py-3 text-[#1f2020]">
+      <td className="px-3.5 py-3 text-[#1f2020] [overflow-wrap:anywhere]">
         <span className="mr-2 rounded-[4px] bg-[#f1f0f4] px-2 py-0.5 text-xs text-[#4a4b4d]">{kindLabel(row.kind)}</span>
         {row.text}
       </td>
       <td className="px-3.5 py-3">
-        <span className="flex items-center gap-2">
+        <span className="flex min-w-0 items-center gap-2">
           <span className="h-2 w-2 flex-none rounded-full" style={{ background: row.clientColor || NO_CLIENT_COLOUR }} />
           {row.cardId ? (
             <Link to="/app/board" search={{ card: row.cardId }} className="truncate text-[#1f2020] underline decoration-[#c9c8ce] underline-offset-4 hover:decoration-ph-purple">

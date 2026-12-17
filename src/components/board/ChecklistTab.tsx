@@ -195,6 +195,7 @@ function StepRow({
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(step.text);
   const [picking, setPicking] = useState(false);
+  const [typedDate, setTypedDate] = useState<string | null>(null);
   const isDone = !!step.doneAt;
   const isToday = !isDone && step.dueDate === today;
   const isLate = !isDone && !!step.dueDate && step.dueDate < today;
@@ -304,8 +305,13 @@ function StepRow({
         <input
           type="date"
           aria-label={`Due date for ${step.text}`}
-          value={step.dueDate ?? ''}
-          onChange={(e) => onSave({ dueDate: e.target.value || null })}
+          value={typedDate ?? step.dueDate ?? ''}
+          onChange={(e) => {
+            const value = e.target.value;
+            setTypedDate(value);
+            if (!value || value >= '2000-01-01') onSave({ dueDate: value || null });
+          }}
+          onBlur={() => setTypedDate(null)}
           onClick={(e) => (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.()}
           className="absolute inset-0 cursor-pointer opacity-0"
         />

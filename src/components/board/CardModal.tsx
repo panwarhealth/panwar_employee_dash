@@ -41,7 +41,10 @@ export function CardModal({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.querySelector('[data-jb-prompt]')) onClose();
+      if (e.key !== 'Escape' || document.querySelector('[data-jb-prompt]')) return;
+      const field = (e.target as HTMLElement | null)?.closest<HTMLElement>('input, textarea, select');
+      if (field) field.blur();
+      else onClose();
     };
     document.addEventListener('keydown', onKey);
     const overflow = document.body.style.overflow;
@@ -188,7 +191,7 @@ function CardBody({
       aria-modal="true"
       aria-label={card.title}
       onMouseDown={(e) => e.stopPropagation()}
-      className="mb-10 flex h-[min(1010px,calc(100vh-70px))] w-[880px] max-w-full flex-col overflow-hidden rounded-[20px] bg-[#efe8f4] shadow-[0_20px_60px_rgba(20,10,30,0.35)]"
+      className="mb-10 flex h-[min(1010px,calc(100vh-80px))] w-[880px] max-w-full flex-col overflow-hidden rounded-[20px] bg-[#efe8f4] shadow-[0_20px_60px_rgba(20,10,30,0.35)]"
     >
       <div className="flex flex-none items-start gap-3.5 bg-[#5a2373] px-6 pb-1.5 pt-5">
         <ClientTile client={card.client} size={48} radius={8} />
@@ -233,14 +236,16 @@ function CardBody({
           {move.isError && <p className="mt-1.5 text-[13px] text-[#a32117]">{errorText(move.error)}</p>}
         </div>
         <div className="flex flex-none gap-1.5">
-          <button
-            type="button"
-            onClick={() => void openFolder()}
-            className="inline-flex h-8 items-center gap-2 rounded-full bg-ph-purple px-3.5 text-[13px] font-semibold text-white hover:bg-ph-purple/90"
-          >
-            <Folder className="h-[15px] w-[15px]" />
-            Open job folder
-          </button>
+          {card.code && (
+            <button
+              type="button"
+              onClick={() => void openFolder()}
+              className="inline-flex h-8 items-center gap-2 rounded-full bg-ph-purple px-3.5 text-[13px] font-semibold text-white hover:bg-ph-purple/90"
+            >
+              <Folder className="h-[15px] w-[15px]" />
+              Open job folder
+            </button>
+          )}
           <GhostButton className="w-8 px-0" title={copied ? 'Link copied' : 'Copy link'} onClick={() => void copyLink()}>
             <Link2 className="h-[15px] w-[15px]" />
           </GhostButton>

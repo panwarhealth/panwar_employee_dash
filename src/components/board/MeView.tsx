@@ -50,7 +50,7 @@ export function MeView({ board, look, onOpen }: { board: JbBoard; look: JbLook; 
   ];
 
   return (
-    <div className="flex items-start gap-3 overflow-x-auto px-7 pb-8">
+    <div className="flex w-max items-start gap-3 px-7 pb-8">
       <section className={listClass(quiet, 'w-[320px]')} style={listStyle(quiet)}>
         <ListTitle
           quiet={quiet}
